@@ -30,11 +30,35 @@ def test_app_renders_lookup_and_manual(small_models, monkeypatch):
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=120).run()
     assert not at.exception, [str(e) for e in at.exception]
-    assert len(at.metric) == 3 and float(at.metric[0].value) > 50
-    at.radio[0].set_value("Enter the details myself").run()
+    price = at.tabs[0]
+    assert len(price.metric) == 3 and float(price.metric[0].value) > 50
+    price.radio[0].set_value("Enter the details myself").run()
     assert not at.exception, [str(e) for e in at.exception]
-    assert len(at.metric) == 3
+    price = at.tabs[0]
+    assert len(price.metric) == 3
     # selling to a dealer must price below buying from one
-    buy = float(at.metric[0].value)
-    at.radio[1].set_value("Selling to a dealer").run()
-    assert float(at.metric[0].value) < buy
+    buy = float(price.metric[0].value)
+    price.radio[1].set_value("Selling to a dealer").run()
+    assert float(at.tabs[0].metric[0].value) < buy
+
+
+def test_statement_tab_prices_every_live_cusip(small_models, monkeypatch):
+    """The statement tab reads the bundled sample statement and prices each unmatured CUSIP."""
+    monkeypatch.setenv("MUNIPRICER_MODELS", small_models)
+    monkeypatch.setenv("MUNIBOND_NO_NETWORK", "1")
+    monkeypatch.chdir(ROOT)
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=120).run()
+    assert not at.exception, [str(e) for e in at.exception]
+    tab = at.tabs[1]
+    assert len(tab.metric) == 2                       # the two composite verdicts
+    table = tab.dataframe[0].value                    # default: the real O'Hare 2018 statement, 34 CUSIPs
+    assert len(table) == 34
+    live = table[table["Model price"].notna()]
+    assert len(live) > 20 and live["Model price"].between(50, 150).all()
+    assert (table["80% range"] == "matured").any()
+    assert table["80% range"].str.startswith("taxable").sum() == 2
+    tab.radio[0].set_value("Sample statement (short and synthetic, read live)").run()
+    assert not at.exception, [str(e) for e in at.exception]
+    table = at.tabs[1].dataframe[0].value
+    assert len(table) == 7 and table["Model price"].notna().any()

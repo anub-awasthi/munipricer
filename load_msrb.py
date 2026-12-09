@@ -112,9 +112,18 @@ def _norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", str(name).lower())
 
 
+_TAG = re.compile(r"^\s*\(([A-Za-z0-9_]+)\)")
+
+
 def match_columns(columns, aliases: dict) -> dict:
-    """Map our names -> the file's column names using loose matching."""
-    normed = {_norm(c): c for c in columns}
+    """Map our names -> the file's column names using loose matching.
+
+    MSRB RTRS extracts label columns as "(par_traded) The par value of the trade"; the tag in parentheses is
+    used as the name for those."""
+    normed = {}
+    for c in columns:
+        m = _TAG.match(str(c))
+        normed.setdefault(_norm(m.group(1)) if m else _norm(c), c)
     out = {}
     for ours, alts in aliases.items():
         for a in [ours] + alts:
@@ -127,7 +136,11 @@ def match_columns(columns, aliases: dict) -> dict:
 def read_any(path: str) -> pd.DataFrame:
     if path.endswith((".parquet", ".pq")):
         return pd.read_parquet(path)
-    return pd.read_csv(path, dtype=str, low_memory=False)
+    if path.endswith((".xlsx", ".xlsm")):
+        # streaming reader from the statement package: handles the 26 MB RTRS extracts without openpyxl
+        from munibond.xlsxread import iter_records
+        return pd.DataFrame(list(iter_records(path))).astype(str)
+    return pd.read_csv(path, dtype=str, low_memory=False, sep="\t" if path.endswith(".tsv") else ",")
 
 
 # ----------------------------------------------------------------------------- parsing helpers
@@ -135,6 +148,9 @@ def to_date(s: pd.Series) -> pd.Series:
     """Dates arrive as YYYYMMDD, YYYY-MM-DD, MM/DD/YYYY, or SAS numbers. Try the common ones."""
     s = s.astype(str).str.strip()
     out = pd.to_datetime(s, format="%Y%m%d", errors="coerce")
+    serial = pd.to_numeric(s, errors="coerce")
+    is_serial = out.isna() & serial.between(20000, 80000)          # Excel day numbers, e.g. from an .xlsx extract
+    out[is_serial] = pd.Timestamp("1899-12-30") + pd.to_timedelta(serial[is_serial].round(), unit="D")
     for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%d%b%Y", "%Y-%m-%d %H:%M:%S"):
         miss = out.isna()
         if not miss.any():
@@ -185,17 +201,39 @@ def parse_sector(desc: pd.Series) -> pd.Series:
     return out
 
 
+def implied_coupon(price: pd.Series, yld: pd.Series, trade_date: pd.Series, maturity: pd.Series) -> pd.Series:
+    """Coupon implied by a trade's price and yield, rounded to the nearest 1/8.
+
+    Price is linear in the coupon at a given yield, so the coupon solves exactly:
+    price = c/2 * annuity + 100 * discount. This assumes the yield is to maturity. For a premium bond priced to
+    its call date the implied coupon comes out too low, which is why the load report counts these rows and a
+    reference file with real coupons (--ref) takes precedence."""
+    years = ((maturity - trade_date).dt.days / 365.25).clip(lower=0.25)
+    n = np.maximum(np.round(years * 2), 1)
+    y = yld.astype(float) / 200.0
+    disc = (1 + y) ** -n
+    annuity = np.where(np.abs(y) < 1e-9, n, (1 - disc) / np.where(np.abs(y) < 1e-9, 1, y))
+    c = 2 * (price.astype(float) - 100 * disc) / annuity
+    c = np.round(c * 8) / 8
+    return pd.Series(np.where((c > 0) & (c < 12), c, np.nan), index=price.index)
+
+
 # ----------------------------------------------------------------------------- main steps
 def load_raw(paths: list[str]) -> tuple[pd.DataFrame, dict]:
     frames = []
     for p in paths:
         raw = read_any(p)
         cm = match_columns(raw.columns, TRADE_ALIASES)
-        need = ["cusip", "trade_date", "trade_type", "par_traded", "price", "yield", "coupon", "maturity_date"]
+        need = ["cusip", "trade_date", "par_traded", "price", "yield", "maturity_date"]
         missing = [c for c in need if c not in cm]
         if missing:
             raise SystemExit(f"{p}: could not find columns for {missing}. Columns present: {list(raw.columns)[:40]}")
         df = pd.DataFrame({ours: raw[theirs] for ours, theirs in cm.items()})
+        # Some RTRS extracts carry neither the trade side nor the coupon. Both are filled in clean() and the
+        # load report says how many rows were filled, so nobody mistakes a filled value for a reported one.
+        for opt in ("trade_type", "coupon"):
+            if opt not in df:
+                df[opt] = np.nan
         df["_source"] = os.path.basename(p)
         frames.append(df)
     df = pd.concat(frames, ignore_index=True)
@@ -207,7 +245,9 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, Counter]:
     n0 = len(df)
     df = df.copy()
     df["cusip"] = df["cusip"].astype(str).str.strip().str.upper()
-    df["trade_type"] = df["trade_type"].astype(str).str.strip().str.upper().str[:1]
+    no_side = df["trade_type"].isna()
+    drops["_side_filled"] = int(no_side.sum())
+    df["trade_type"] = df["trade_type"].astype(str).str.strip().str.upper().str[:1].where(~no_side, "D")
     df["trade_date"] = to_date(df["trade_date"])
     df["maturity_date"] = to_date(df["maturity_date"])
     df["dated_date"] = to_date(df["dated_date"]) if "dated_date" in df else pd.NaT
@@ -225,6 +265,12 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, Counter]:
     df = drop(df["trade_date"].isna() | df["maturity_date"].isna(), "unparseable date")
     df = drop(df["par_traded"].isna(), "par masked (MM+) or missing")
     df = drop(df["price"].isna() | df["yield"].isna(), "missing price or yield")
+    # only when the file has no coupon column at all; a blank coupon in a file that has one is a zero-coupon bond
+    no_cpn = df["coupon"].isna() if df["coupon"].isna().all() else pd.Series(False, index=df.index)
+    if no_cpn.any():
+        df.loc[no_cpn, "coupon"] = implied_coupon(df.loc[no_cpn, "price"], df.loc[no_cpn, "yield"],
+                                                  df.loc[no_cpn, "trade_date"], df.loc[no_cpn, "maturity_date"])
+    drops["_coupon_implied"] = int(no_cpn.sum())
     df = drop(df["coupon"].isna() | (df["coupon"] <= 0), "zero or missing coupon")
     if "when_issued" in df:
         df = drop(df["when_issued"].astype(str).str.upper().str.startswith("Y"), "when-issued")
@@ -237,7 +283,7 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, Counter]:
     drops["_kept"] = len(df)
     drops["_in"] = n0
     # dated_date is only used for display; fill from maturity when missing
-    df["dated_date"] = df["dated_date"].fillna(df["trade_date"] - pd.Timedelta(days=365))
+    df["dated_date"] = df["dated_date"].fillna(df["trade_date"] - pd.Timedelta(days=365))  # display only
     return df.reset_index(drop=True), drops
 
 
@@ -292,6 +338,10 @@ def add_reference(df: pd.DataFrame, ref_path: str | None, default_issue_size=20.
                 v = df["cusip"].map(r[flag])
                 df.loc[v.notna(), flag] = to_bool(v[v.notna()]).values
                 src[flag] = f"reference ({int(v.notna().sum()):,} rows), else False"
+        if "coupon" in r:
+            v = to_num(df["cusip"].map(r["coupon"]))
+            df.loc[v.notna() & (v > 0), "coupon"] = v[v.notna() & (v > 0)]
+            src["coupon"] = f"reference ({int(v.notna().sum()):,} rows), else the trade file or implied"
     df["issue_size_mm"] = df["issue_size_mm"].fillna(default_issue_size)
     src["_ref_rows_matched"] = joined
     return df, src
@@ -305,6 +355,13 @@ def write_report(path, paths, cm, drops, src, df):
     lines += ["", "## Cleaning", "", f"Rows in: {drops['_in']:,}. Rows kept: {drops['_kept']:,} "
               f"({drops['_kept'] / max(drops['_in'], 1):.1%}).", "", "| Dropped because | Rows |", "|---|---|"]
     lines += [f"| {k} | {v:,} |" for k, v in drops.items() if not k.startswith("_") and v]
+    if drops.get("_side_filled"):
+        lines += ["", f"- WARNING: {drops['_side_filled']:,} rows had no trade side (buy/sell/inter-dealer). They are "
+                  "loaded as `D` (inter-dealer), so the model cannot learn the dealer markup from them."]
+    if drops.get("_coupon_implied"):
+        lines += ["", f"- WARNING: {drops['_coupon_implied']:,} rows had no coupon. It was implied from price and yield "
+                  "(rounded to 1/8), which understates the coupon of premium bonds priced to a call. Pass --ref with "
+                  "a coupon column to replace it."]
     lines += ["", "## Reference fields", "", "| Field | Source |", "|---|---|"]
     lines += [f"| `{k}` | {v} |" for k, v in src.items() if not k.startswith("_")]
     lines += ["", "## Output summary", "",

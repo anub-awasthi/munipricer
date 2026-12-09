@@ -104,3 +104,35 @@ def test_reference_join_overrides_defaults(tmp_path):
     assert df.loc[hit, "callable"].all() and (df.loc[hit, "sector"] == "Healthcare").all()
     assert (df.loc[hit, "state"] == "OH").all()
     assert (df.loc[~hit, "rating"] == "NR").all()
+
+
+# ----------------------------------------------------------------------------- RTRS extracts (Ibukun's data shape)
+RTRS_FIXTURE = os.path.join(ROOT, "tests", "munibond", "fixtures", "sample_trades.csv")
+
+
+def test_rtrs_extract_with_tagged_headers_loads(tmp_path):
+    """The statement tool's RTRS extract labels columns '(par_traded) The par value of the trade' and carries
+    no trade side and no coupon. The loader reads the tags, fills the side as inter-dealer and implies the coupon,
+    and says so in the report."""
+    out, rep = tmp_path / "out.csv", tmp_path / "report.md"
+    df = L.run([RTRS_FIXTURE], out=str(out), report=str(rep))
+    assert len(df) > 0
+    assert set(df["trade_type"]) == {"D"}
+    assert df["coupon"].between(0.125, 12).all()
+    assert ((df["coupon"] * 8) % 1 == 0).all()                    # rounded to 1/8
+    text = rep.read_text()
+    assert "no trade side" in text and "no coupon" in text
+
+
+def test_implied_coupon_recovers_a_bullet_coupon():
+    """Price a 5% bond at 4% to maturity with the statement package's bond math, then recover 5%."""
+    from munibond.bondmath import price_from_yield
+    px = price_from_yield(0.05, 10.0, 0.04)
+    c = L.implied_coupon(pd.Series([px]), pd.Series([4.0]), pd.Series([pd.Timestamp("2026-01-01")]),
+                         pd.Series([pd.Timestamp("2036-01-01")]))
+    assert c.iloc[0] == 5.0
+
+
+def test_excel_serial_dates_parse():
+    d = L.to_date(pd.Series(["46082", "20260301", "2026-03-01"]))
+    assert (d == pd.Timestamp("2026-03-01")).all()

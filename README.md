@@ -1,10 +1,32 @@
 # MuniPricer
 
 Fair-price estimates for municipal bonds that rarely trade. AI Essentials final project, Chicago Booth, Fall 2026.
-Team: Anubhav Awasthi, Ibukun (IBK), Eno.
+Team: Anubhav Awasthi, Ibukun Agbaje, Eno Okon.
 
-Enter a CUSIP (or describe the bond). Get a predicted price per 100 of face value, an 80% range, and a plain-English
-explanation of what drove the number. Built for small holders and local treasurers who do not have a Bloomberg terminal.
+Enter a CUSIP (or describe the bond), or upload the bond's official statement. Get a predicted price per 100 of face
+value, an 80% range, a plain-English explanation of what drove the number, and, with a statement, a 31-factor
+credit scorecard that cites the page behind every finding. Built for small holders and local treasurers who do not
+have a Bloomberg terminal.
+
+## Two halves, one tool
+
+The final version merges two tools the team built in parallel after the mid-quarter update.
+
+| | Market model (Anubhav) | Statement reader (Ibukun), `munibond/` |
+|---|---|---|
+| Question it answers | What would this bond trade at today? | What does the issuer's own disclosure say about it? |
+| Input | Trade history (MSRB layout) | The official statement PDF, CUSIPs, trade extracts |
+| Method | LightGBM on spread over a market benchmark, quantile range, conformal calibration, SHAP explanations | 31 rule-based extractors with page citations, judgement-weighted scorecard, bond math verified against the filing, spread curve calibrated to reoffering yields |
+| Evidence | Rolling backtest, ablations (simulated trades) | Reproduces all 34 stated prices in the 462-page O'Hare 2018 statement; 4.09 bp mean fit error; 582,025 real trades |
+
+`statement.py` joins them. The statement supplies the reference fields MSRB trade files lack (coupon, maturity,
+rating, issue size, call date, insurer, state, sector), each with its page; the market model prices each CUSIP from
+those fields; and a callable bond is priced **to worst** with the statement reader's bond math. The app's
+*Read an official statement* tab shows both views side by side. Why the halves were merged this way, and what was
+taken from each, is in [`docs/decision-log.md`](docs/decision-log.md).
+
+Rules carried across from the statement reader: never invent a number (matured and taxable bonds get a reason, not a
+price; defaulted inputs are listed), and every figure carries its source.
 
 ## Quick start
 
@@ -24,7 +46,9 @@ python predict.py <CUSIP>                        # price one bond from the comma
 python evaluate.py                               # rolling backtest, ablations, error report -> reports/
 python export_demo.py                            # refresh demo_data.json for the web demo
 python explain_llm.py <CUSIP>                    # compare template vs Claude-rewritten explanation (needs ANTHROPIC_API_KEY)
-pytest -q                                        # tests (about 15 seconds)
+pytest -q                                        # all tests, both halves (about 30 seconds)
+python -m munibond analyze STATEMENT.pdf --cusip 167593L59   # statement reader on its own (see docs/statement/)
+python -m munibond serve                         # the statement reader's local interface for recurring runs
 ```
 
 ## Real data from WRDS
@@ -39,6 +63,7 @@ This is the critical path. Nothing in the accuracy numbers means anything until 
 
    ```bash
    python load_msrb.py data/raw/*.csv                              # -> data/wrds_msrb.csv + reports/load_report.md
+   python load_msrb.py data/raw/trades.xlsx                        # RTRS extracts too ("(par_traded) ..." headers)
    python load_msrb.py data/raw/*.csv --ref data/raw/emma_ref.csv  # also join rating, size, call, insured, BQ by CUSIP
    ```
 
@@ -69,6 +94,9 @@ The trade file layout the model expects (what `load_msrb.py` produces and `make_
 | `yield` | percent |
 | `coupon` | percent (zero-coupon bonds are dropped) |
 | `state`, `sector`, `rating`, `issue_size_mm`, `callable`, `bank_qualified`, `insured` | bond reference fields |
+
+RTRS extracts without a trade side or a coupon still load: the side is set to inter-dealer and the coupon is implied
+from price and yield, and the load report counts both so nobody mistakes a filled value for a reported one.
 
 ## How the model works
 
@@ -125,7 +153,12 @@ Rolling backtest over four 30-day windows: MAE 0.71 ± 0.02, coverage 79.4% ± 0
 | `app.py` | Streamlit app |
 | `export_demo.py` | Precomputes predictions for the web demo (`demo_data.json`) |
 | `web/index.html` | Shareable web demo (no model runtime) |
-| `tests/` | pytest suite, also run by GitHub Actions on every push |
+| `statement.py` | Bridge: statement fields to model inputs, price to worst, cross-check against the statement value |
+| `statement_ui.py` | The app's *Read an official statement* tab |
+| `munibond/` | Ibukun Agbaje's statement reader (MIT, see `LICENSE-munibond`); its own guide is `docs/statement/CONTEXT.md` |
+| `examples/` | Statement reader outputs for the real O'Hare 2018 statement (the app's default statement example) |
+| `docs/statement/` | Statement reader docs: methodology, the 31 factors, trade data, price feeds |
+| `tests/` | pytest suite for both halves and the bridge, also run by GitHub Actions on every push |
 
 `models/` and `data/trades_synthetic.csv` are not in git. They are rebuilt by the two commands in the quick start.
 
