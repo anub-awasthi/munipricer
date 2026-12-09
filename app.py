@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 import explain_llm
+import ui_style
 from features import RATING_ORDER, STALE_LABELS
 from predict import MuniPricer
 
@@ -45,9 +46,9 @@ if not os.path.exists(f"{MODEL_DIR}/meta.json"):
         s.update(label="Model ready", state="complete", expanded=False)
     st.rerun()
 
-st.title("MuniPricer")
-st.caption("A fair-price estimate for any municipal bond, even one that hasn't traded in months. "
-           "Built by Anubhav Awasthi, Ibukun Agbaje and Eno Okon for AI Essentials, Booth Fall 2026.")
+ui_style.inject()
+ui_style.hero(["Price, 80% range and a reason", "Reads official statements with page citations", "Comparable bonds",
+               "Tested on 191,105 real MSRB trades"])
 REAL_LABEL, SIM_LABEL = "Real MSRB trades", "Simulated market (demo)"
 if HAS_REAL:
     which = st.radio("Model", [REAL_LABEL, SIM_LABEL], horizontal=True, key="model_choice",
@@ -193,7 +194,7 @@ def price_tab():
                      "market direction this week": "market direction", "trade type (buy/sell/dealer)": "buy/sell markup"}
             chart = (contrib.assign(label=contrib["label"].map(lambda l: short.get(l, l)))[["label", "price_pts"]]
                      .set_index("label").sort_values("price_pts"))
-            st.bar_chart(chart, horizontal=True, color="#2b6cb0", height=280)
+            ui_style.factor_chart(chart)
             st.caption("Price impact (points per 100) of each factor, relative to an average bond in the training data, "
                        "after the market benchmark. Positive pushes the price up, negative pushes it down.")
 
