@@ -119,9 +119,9 @@ odd lots are 52.1% of trades but 2.49% of par; 42% of a new issue's first 90 day
 settlement. These calibrate the trading-volume model. The extract contains no trades more than a year after issue, so
 it cannot calibrate steady-state trading, and the tool says so rather than fitting it.
 
-### 5. Practitioner review
+### 5. Expert review
 
-We demoed the statement workflow to Justin, a municipal bond market practitioner. He called the gap identification
+On Dec 2, Ibukun demoed the statement workflow to Justin Marlowe, a municipal finance professor at the University of Chicago. He called the gap identification
 "100% correct", said EMMA 2.0 still lacks this, and that the tool replicates work institutional analysts do by hand
 daily. His recommendation, comparable bonds with their recent trading, is built (see the decision log). We have not yet
 shown him the final version.

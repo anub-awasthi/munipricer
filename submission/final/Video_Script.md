@@ -88,7 +88,7 @@ zoom the browser to 125%, and close notifications. Rehearse once with a timer.
 - "Real data also found a bug the simulator never could: the model couldn't see a bond's last yield against today's
   market. Fixing that cut the error from 9.3 to 8.7 basis points. And the app now tells you when the last trade is
   the better guide."
-- "We showed the tool to Justin, who works in the muni market. He said our gap was 100% right, that analysts at firms
+- "Ibukun walked Justin Marlowe, who teaches municipal finance at UChicago, through the tool. He said our gap was 100% right, that analysts at firms
   like Nuveen do this by hand every day, and asked for comparable bonds, which we built."
 
 ## 5:35 to 5:45 · Close (all, on camera)
@@ -98,5 +98,4 @@ zoom the browser to 125%, and close notifications. Rehearse once with a timer.
 
 ---
 
-**[TEAM]** If the practitioner's name should not appear, say "a muni market practitioner". Eno's segment is now about
-75 seconds; trim the odd-lot line if you run long.
+Eno's segment is about 75 seconds; trim the odd-lot line if you run long.

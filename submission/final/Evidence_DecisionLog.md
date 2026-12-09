@@ -4,7 +4,7 @@ Anubhav Awasthi, Ibukun Agbaje and Eno Okon · BUS 43100 AI Essentials · Fall 2
 
 This log picks up where the mid-quarter process evidence packet (Nov 4) ended. Each entry says what we faced, what
 we decided, why, and where to see it. Dated entries come from the Git history of the two code bases, so a reader can
-check them commit by commit. Items marked **[TEAM]** need a detail only we can supply before submission.
+check them commit by commit. 
 
 Sources of evidence:
 
@@ -12,7 +12,7 @@ Sources of evidence:
   `combine-munibond` holds the merge.
 - **Ibukun's repository** `muni-bond-tool` (7 commits, Oct 28 to Dec 6), now inside the merged repo as `munibond/`.
   Its `docs/statement/CONTEXT.md` records each bug the team hit and the symptom that comes back if the fix is undone.
-- **Practitioner notes** from our conversation with Justin, a municipal bond market practitioner.
+- **Notes** from our Dec 2 conversation with Justin Marlowe, a municipal finance professor at the University of Chicago.
 - **Claude conversations**: "AI essentials class" (scoping, v1), "MuniPricer build-out" (v2), Ibukun's Claude Code
   sessions (co-author lines on every commit), and the final merge session.
 
@@ -65,7 +65,7 @@ or call flag fails a test immediately.
 ## Decision 3: real trade data, used for what it can support (Nov 2)
 
 **Situation.** Eno led data sourcing and collection. The team obtained a 582,025-trade MSRB RTRS extract covering
-Oct 2025 to Jun 2026 **[TEAM: confirm it came through WRDS, and when]**. On inspection it was almost entirely
+Oct 2025 to Jun 2026, pulled from WRDS (the copy used in the final evaluation was pulled on Nov 24). On inspection it was almost entirely
 new-issue trading: 0 of 582,025 trades were more than a year after issue. It also has no buy/sell flag and no coupon.
 
 **Decision.** Calibrate only what the sample can identify, and say what it cannot. It measured the odd-lot share
@@ -103,10 +103,10 @@ headline, "Chicago sees progress in cutting projected 2027 deficit", is good new
 solved reads the other way; and the news effect is capped at ±35 bp so it can tilt the model but never dominate it.
 We kept an auditable lexicon rather than an LLM classifier because every score has to be explainable to the user.
 
-## Decision 6: the practitioner review **[TEAM: date]**
+## Decision 6: the practitioner review (Dec 2)
 
 **Situation.** Our mid-quarter weak point was secondhand grounding. We demoed the statement workflow (upload an
-official statement, run the analysis, get a report) to Justin, a municipal bond market practitioner.
+official statement, run the analysis, get a report) to Justin Marlowe, a municipal finance professor at the University of Chicago. Ibukun led the call.
 
 **What he said.** He called the gap identification "100% correct": EMMA 2.0 has been in development for years and
 still lacks this. He said the tool replicates work institutional analysts at firms like Nuveen and Northern Trust do
