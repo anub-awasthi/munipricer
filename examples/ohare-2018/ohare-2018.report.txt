@@ -1,0 +1,257 @@
+====================================================================================================
+MUNI BOND TOOL - OFFICIAL STATEMENT ANALYSIS
+====================================================================================================
+Source           : /Users/ibukunagbaje/Downloads/ES1223210-ES954659-ES1356129.pdf (462 pages)
+Issuer           : City of Chicago
+Obligor / system : Chicago O'Hare International Airport  [sector: airport]
+Par amount       : $2,012,880,000 across 3 series, 34 CUSIPs
+Dates            : OS 2018-12-04, delivery 2018-12-12
+Underlying rating: A (notch 5.67)
+
+VERDICT
+----------------------------------------------------------------------------------------------------
+  Price / yield   ····#····  +0.14  balanced for pricing
+  Trade volume    ····|#···  +0.40  mildly supportive of trading activity
+  Framework coverage: 31 of 31 indicators found in the document
+
+INDICATOR SCORECARD  (▲ more positive   ▼ more negative   ● neutral   — not found)
+----------------------------------------------------------------------------------------------------
+   #  INDICATOR                           PRICE    VOL         bp  VALUE FOUND IN FILING
+  ISSUE STRUCTURE
+   1  Total par amount                   ▲ +2.0  ▲ +2.0      -8.0  $2,012,880,000 across 3 series, 34 CUSIPs
+  TAX STATUS
+   2  AMT series present                 ▼ -1.0  ▼ -1.0       -    2018A: $600,785,000 (29.8% of par)
+   3  Non-AMT tax-exempt series present  ▲ +1.0  ▲ +1.0       -    2018B: $612,095,000 (30.4% of par)
+   4  Taxable series present             ● +0.0  ▼ -0.5       -    2018C: $800,000,000 (39.7% of par)
+   5  In-state income tax treatment      ▼ -1.0  ▼ -1.0      +3.0  Interest is NOT exempt from Illinois income...
+  SECURITY
+   6  Type of pledge                     ▼ -1.0  ▲ +0.5      +3.0  Revenue bond - limited obligation; issuer t...
+   7  Lien position and parity debt outs ▲ +1.5  ▲ +1.5      -4.5  Senior lien; parity debt outstanding $7,309...
+  CREDIT
+   8  Underlying ratings                 ▲ +0.5  ▲ +1.0      -6.0  S&P A (stable); Fitch A (stable); KBRA A+ (...
+   9  Bond insurance                     ▲ +1.0  ▲ +0.5       -    2 insured CUSIP(s) (AGM, BAM), $186,095,000...
+  COUPON AND PRICE
+  10  Premium vs. discount coupons       ● +0.0  ● +0.0       -    coupons 4%, 4.375%, 4.472%, 4.572%, 5%; pri...
+  CALL FEATURES
+  11  Optional par call                  ● +0.0  ● +0.2       -    37.5% of par priced to the Jan 1, 2029 call...
+  12  Make-whole call                    ▲ +0.5  ● +0.0       -    Make-whole call present at Treasury + 25 bp
+  MATURITY STRUCTURE
+  13  Sinking-fund term bonds            ▲ +0.5  ▲ +0.5       -    10 term bond(s), $1,781,155,000 = 88.5% of ...
+  14  Size distribution by CUSIP         ▲ +0.5  ▲ +1.5       -    CUSIP par $655,000 to $400,000,000; median ...
+  PRICING AT ISSUE
+  15  Reoffering yield range             ● +0.0  ● +0.0       -    2.290% to 4.572%; par-weighted 4.233%
+  DISTRIBUTION
+  16  Minimum denomination               ● +0.0  ▲ +1.0       -    Integral multiples of $5,000
+  17  Underwriting syndicate and discoun ▲ +0.5  ▲ +1.5      -1.5  senior manager J.P. Morgan; 23 firms in the...
+  18  Retail distribution agreements     ▲ +0.5  ▲ +1.0      -1.0  Retail distribution agreements present; pla...
+  USE OF PROCEEDS
+  19  Sources and uses of funds          ▲ +1.0  ● +0.0      -2.0  net premium $53,981,616; project fund $1,51...
+  CREDIT
+  20  Rate covenant / coverage requireme ▲ +1.0  ● +0.0      -4.0  Coverage requirement 1.10x rising to 1.25x
+  21  Historical debt service coverage   ▼ -1.0  ● +0.0      +8.0  Reported senior-lien coverage 1.01x-1.10x o...
+  22  Airline use and lease agreements ( ▲ +1.0  ● +0.0      -3.0  Airline use and lease agreements in place; ...
+  23  Airline / customer concentration   ▼ -2.0  ▲ +0.8     +12.0  United Airlines 45.0%; American Airlines 35...
+  DEMAND
+  24  Passenger traffic and growth       ▲ +1.0  ● +0.0      -5.0  39.8M enplaned passengers in 2017; CAGR 1.8...
+  CREDIT
+  25  Airline cost per enplaned passenge ▲ +0.5  ● +0.0      -1.5  $16.63 per enplaned passenger
+  26  Leverage (debt per enplanement)    ▼ -0.5  ● +0.0      +3.0  Debt per enplanement $217 (from $167 over 1...
+  SUPPLY
+  27  Future capital programme / planned ▼ -1.0  ▲ +1.0      +5.0  Capital programme $11.0B, $9.4B remaining t...
+  DISCLOSURE
+  28  Continuing disclosure record       ▼ -0.5  ● +0.0      +1.0  2 reference(s) to late or missed filings
+  CREDIT
+  29  Related-government pension / fisca ▼ -1.0  ▲ +0.5      +4.0  Parent-government pension stress disclosed
+  DISTRIBUTION
+  30  Global clearance (DTC / Euroclear  ▲ +0.5  ▲ +0.5      -1.0  Book-entry via DTC, Euroclear, Clearstream;...
+  TIMING
+  31  Pricing and delivery dates         ● +0.0  ● +0.0       -    OS dated 2018-12-04; delivery on or about 2...
+
+  Issue-level indicator effect on the credit spread: +1.5 bp
+  Issue-level indicator effect on trade count      : x1.659
+
+PRICE MODEL
+----------------------------------------------------------------------------------------------------
+  Benchmarks      : AAA MMD (approx. snapshot, Dec 2018) / US Treasury (approx. snapshot, Dec 2018)
+  AMT penalty     : 21.7 bp, measured from this issue's own pricing
+  Calibrated to the statement's reoffering yields:
+    spread level -13.75 bp, tenor slope 1.37 bp/yr, discount penalty 13.52 bp/pt, taxable level -36.45 bp
+    fit quality: mean abs error 4.09 bp (was 13.83 bp), RMSE 5.27 bp, worst 14.3 bp over 34 CUSIPs
+
+  CUSIP      SER      MAT  COUPON      PAR    OS PX  FAIR PX      BID      ASK  FAIR Y   RESID
+  167593H88  2018A   2020  5.000%    $5.1M  102.801  102.715  102.413  103.018  2.372%   +8.2
+  167593H96  2018A   2021  5.000%  $655.0K  105.073  104.780  104.292  105.268  2.593%  +14.3
+  167593J29  2018A   2022  5.000%  $695.0K  106.998  106.741  106.253  107.229  2.685%   +8.5
+  167593J37  2018A   2023  5.000%  $730.0K  108.691  108.426  107.938  108.914  2.786%   +6.6
+  167593J45  2018A   2024  5.000%  $770.0K  110.098  109.861  109.373  110.349  2.888%   +4.8
+  167593J52  2018A   2025  5.000%  $805.0K  111.227  111.021  110.533  111.509  2.995%   +3.5
+  167593J60  2018A   2026  5.000%  $845.0K  112.153  111.947  111.459  112.435  3.101%   +3.1
+  167593J78  2018A   2027  5.000%  $890.0K  112.838  112.796  112.308  113.284  3.186%   +0.6
+  167593J86  2018A   2028  5.000%  $940.0K  113.292  113.456  112.968  113.944  3.270%   -2.0
+  167593J94  2018A   2029  5.000%  $975.0K  113.616  113.936  113.448  114.424  3.355%   -3.5
+  167593K27  2018A   2030  5.000%    $1.0M  112.889  112.793  112.305  113.281  3.481%   +1.1
+  167593K35  2018A   2031  5.000%    $1.1M  112.347  112.202  111.714  112.690  3.546%   +1.6
+  167593K43  2018A   2032  5.000%    $1.1M  111.719  111.613  111.125  112.101  3.612%   +1.2
+  167593K50  2018A   2033  5.000%    $1.2M  111.183  111.027  110.539  111.515  3.678%   +1.8
+  167593K68  2018A   2034  5.000%    $1.2M  110.651  110.445  109.957  110.933  3.743%   +2.3
+  167593K76  2018A   2035  5.000%    $1.3M  110.122  110.061  109.573  110.549  3.787%   +0.7
+  167593K84  2018A   2036  5.000%   $25.1M  110.386  110.681  110.379  110.984  3.717%   -3.3
+  167593K92  2018A   2037  5.000%   $26.4M  109.946  110.277  109.975  110.580  3.762%   -3.8
+  167593L26  2018A   2038  5.000%   $27.7M  109.596  109.876  109.574  110.179  3.808%   -3.2
+  167593L34  2018A   2039  5.000%   $27.5M  109.334  109.483  109.181  109.786  3.853%   -1.7
+  167593L42  2018A   2043  4.000%  $115.1M   95.963   94.590   94.340   94.840  4.365%   +9.5
+  167593L59  2018A   2048  5.000%  $185.3M  107.607  107.305  107.055  107.555  4.105%   +3.5
+  167593L67  2018A   2053  5.000%   $76.8M  106.502  106.644  106.394  106.894  4.183%   -1.7
+  167593L75  2018A   2053  4.375%   $97.6M   97.830   99.268   99.018   99.518  4.417%   -8.3
+  167593L83  2018B   2036  5.000%   $24.5M  112.527  112.614  112.311  112.916  3.500%   -1.0
+  167593L91  2018B   2037  5.000%   $25.7M  112.077  112.208  111.906  112.511  3.545%   -1.5
+  167593M25  2018B   2038  5.000%   $27.0M  111.540  111.799  111.496  112.101  3.591%   -2.9
+  167593M33  2018B   2039  5.000%   $28.4M  111.095  111.398  111.096  111.701  3.636%   -3.4
+  167593M41  2018B   2044  4.000%  $161.4M   97.219   98.291   98.041   98.541  4.110%   -7.0
+  167593M58  2018B   2048  5.000%  $156.2M  109.509  109.174  108.924  109.424  3.888%   +3.8
+  167593M66  2018B   2053  5.000%  $117.8M  108.036  108.499  108.249  108.749  3.966%   -5.4
+  167593M74  2018B   2053  4.000%   $71.0M   96.042   93.956   93.706   94.206  4.341%  +12.1
+  167593H62  2018C   2049  4.472%  $400.0M  100.000   99.736   99.486   99.986  4.488%   +1.6
+  167593H70  2018C   2054  4.572%  $400.0M  100.000  100.272  100.022  100.522  4.556%   -1.6
+
+TRADE VOLUME MODEL  (expected secondary-market activity)
+----------------------------------------------------------------------------------------------------
+  Issue total, first year : 12,858 trades, $3.8B par (190% turnover)
+  Issue total, steady year: 5,143 trades, $1.5B par (76% turnover)
+  Par-weighted odd-lot share: 48%
+
+  CUSIP      SER      MAT      PAR  TRADES/YR   YEAR 1  PAR VOL/YR   TURN  ODD LOT  LIQUIDITY
+  167593H88  2018A   2020    $5.1M       20.7       52       $1.8M    35%      70%  moderate - periodic trading
+  167593H96  2018A   2021  $655.0K        4.0       10     $128.7K    20%      88%  thin - occasional odd-lot trades
+  167593J29  2018A   2022  $695.0K        4.2       10     $134.9K    19%      88%  thin - occasional odd-lot trades
+  167593J37  2018A   2023  $730.0K        4.4       11     $140.3K    19%      88%  thin - occasional odd-lot trades
+  167593J45  2018A   2024  $770.0K        4.6       11     $146.5K    19%      88%  thin - occasional odd-lot trades
+  167593J52  2018A   2025  $805.0K        4.7       12     $151.8K    19%      88%  thin - occasional odd-lot trades
+  167593J60  2018A   2026  $845.0K        4.9       12     $157.8K    19%      88%  thin - occasional odd-lot trades
+  167593J78  2018A   2027  $890.0K        5.1       13     $164.4K    18%      88%  thin - occasional odd-lot trades
+  167593J86  2018A   2028  $940.0K        5.4       13     $171.8K    18%      88%  thin - occasional odd-lot trades
+  167593J94  2018A   2029  $975.0K        5.5       14     $176.9K    18%      88%  thin - occasional odd-lot trades
+  167593K27  2018A   2030    $1.0M        6.4       16     $203.3K    20%      88%  thin - occasional odd-lot trades
+  167593K35  2018A   2031    $1.1M        6.6       17     $212.0K    20%      88%  thin - occasional odd-lot trades
+  167593K43  2018A   2032    $1.1M        6.9       17     $220.5K    19%      88%  thin - occasional odd-lot trades
+  167593K50  2018A   2033    $1.2M        7.2       18     $229.8K    19%      88%  thin - occasional odd-lot trades
+  167593K68  2018A   2034    $1.2M        7.3       18     $232.8K    19%      88%  thin - occasional odd-lot trades
+  167593K76  2018A   2035    $1.3M        7.6       19     $242.7K    19%      88%  thin - occasional odd-lot trades
+  167593K84  2018A   2036   $25.1M       81.8      205       $7.0M    28%      70%  liquid - regular two-way flow
+  167593K92  2018A   2037   $26.4M       85.1      213       $7.2M    27%      70%  liquid - regular two-way flow
+  167593L26  2018A   2038   $27.7M       88.5      221       $7.5M    27%      70%  liquid - regular two-way flow
+  167593L34  2018A   2039   $27.5M       88.0      220       $7.5M    27%      70%  liquid - regular two-way flow
+  167593L42  2018A   2043  $115.1M      270.2      675      $70.2M    61%      45%  very liquid - institutional block market
+  167593L59  2018A   2048  $185.3M      465.2     1163     $121.0M    65%      45%  very liquid - institutional block market
+  167593L67  2018A   2053   $76.8M      230.1      575      $59.8M    78%      45%  liquid - regular two-way flow
+  167593L75  2018A   2053   $97.6M      215.2      538      $56.0M    57%      45%  liquid - regular two-way flow
+  167593L83  2018B   2036   $24.5M      108.5      271       $9.2M    38%      70%  liquid - regular two-way flow
+  167593L91  2018B   2037   $25.7M      112.8      282       $9.6M    37%      70%  liquid - regular two-way flow
+  167593M25  2018B   2038   $27.0M      117.3      293      $10.0M    37%      70%  liquid - regular two-way flow
+  167593M33  2018B   2039   $28.4M      122.0      305      $10.4M    37%      70%  liquid - regular two-way flow
+  167593M41  2018B   2044  $161.4M      435.5     1089     $113.2M    70%      45%  very liquid - institutional block market
+  167593M58  2018B   2048  $156.2M      549.2     1373     $142.8M    91%      45%  very liquid - institutional block market
+  167593M66  2018B   2053  $117.8M      438.2     1096     $113.9M    97%      45%  very liquid - institutional block market
+  167593M74  2018B   2053   $71.0M      248.5      621      $64.6M    91%      45%  liquid - regular two-way flow
+  167593H62  2018C   2049  $400.0M      690.8     1727     $359.2M    90%      45%  very liquid - institutional block market
+  167593H70  2018C   2054  $400.0M      690.8     1727     $359.2M    90%      45%  very liquid - institutional block market
+
+ISSUE TABLE  (statement only)
+----------------------------------------------------------------------------------------------------
+  Valued as at 2026-11-28
+
+  News search: 80 headlines, 6 scored  (searched 2026-11-28 21:58)
+    price signal -0.00 -> +0.1 bp on the spread; volume x1.09
+    2025-01-21  p-0.90 v+0.80  S&P just downgraded Chicago. What does that mean? - A City Tha
+                rating downgrade - A City That Works
+                https://news.google.com/rss/articles/CBMifkFVX3lxTE9ZR2lyUWFUT3pTZHpRNnZXMlRwYmRPakpTX1hyWm5
+    2023-05-25  p+0.90 v+0.60  Chicago's Recent Rating Upgrades - Civic Federation
+                rating upgrade - Civic Federation
+                https://news.google.com/rss/articles/CBMihAFBVV95cUxOeFRlLUY5VEhzWDkwWmJkOWJKTVgxNFliX2g2THl
+    2025-09-10  p+0.40 v+0.30  Chicago bonds cheapen despite broader market rally - Bond Buye
+                spreads tightening - Bond Buyer
+                https://news.google.com/rss/articles/CBMiiAFBVV95cUxPdHZxck9tcWk5OWV3MC14cUV0NXozSlhNVGotMzR
+    2026-02-18  p-0.10 v+0.50  Chicago Seeks $476 Million From Muni Market for O’Hare Airport
+                planned issuance - Bloomberg.com
+                https://news.google.com/rss/articles/CBMisAFBVV95cUxQMmdKR3VWNlZsS3l2V2xuVGQ2UGhtbHRhM2dpSTV
+    2026-09-23  p-0.16 v+0.20  Bond markets sell off - Bond Buyer
+                market sell-off - Bond Buyer
+                https://news.google.com/rss/articles/CBMiYkFVX3lxTE1GYVVmeEJKdnJfWHQ3WXhJZ0liZ2NocUJ4QVkxLWd
+
+  CUSIP        ISSUE TOTAL    CUSIP PAR      YTM   COUPON  P(PROFIT)  VOL vs AVG
+  167593H88  $2,012,880,000        $5.1M   2.290%   5.000%    matured     matured
+  167593H96  $2,012,880,000      $655.0K   2.450%   5.000%    matured     matured
+  167593J29  $2,012,880,000      $695.0K   2.600%   5.000%    matured     matured
+  167593J37  $2,012,880,000      $730.0K   2.720%   5.000%    matured     matured
+  167593J45  $2,012,880,000      $770.0K   2.840%   5.000%    matured     matured
+  167593J52  $2,012,880,000      $805.0K   2.960%   5.000%    matured     matured
+  167593J60  $2,012,880,000      $845.0K   3.070%   5.000%    matured     matured
+  167593J78  $2,012,880,000      $890.0K   3.180%   5.000%        30%        0.7x
+  167593J86  $2,012,880,000      $940.0K   3.290%   5.000%       100%        0.7x
+  167593J94  $2,012,880,000      $975.0K   3.390%   5.000%        98%        0.8x
+  167593K27  $2,012,880,000        $1.0M   3.470%   5.000%        94%        0.9x
+  167593K35  $2,012,880,000        $1.1M   3.530%   5.000%        89%        0.9x
+  167593K43  $2,012,880,000        $1.1M   3.600%   5.000%        85%        0.9x
+  167593K50  $2,012,880,000        $1.2M   3.660%   5.000%        82%        1.0x
+  167593K68  $2,012,880,000        $1.2M   3.720%   5.000%        79%        1.0x
+  167593K76  $2,012,880,000        $1.3M   3.780%   5.000%        77%        1.0x
+  167593K84  $2,012,880,000       $25.1M   3.750%   5.000%        77%       11.2x
+  167593K92  $2,012,880,000       $26.4M   3.800%   5.000%        75%       11.7x
+  167593L26  $2,012,880,000       $27.7M   3.840%   5.000%        74%       12.1x
+  167593L34  $2,012,880,000       $27.5M   3.870%   5.000%        73%       12.1x
+  167593L42  $2,012,880,000      $115.1M   4.270%   4.000%        71%       37.0x
+  167593L59  $2,012,880,000      $185.3M   4.070%   5.000%        67%       63.7x
+  167593L67  $2,012,880,000       $76.8M   4.200%   5.000%        65%       31.5x
+  167593L75  $2,012,880,000       $97.6M   4.500%   4.375%        63%       29.5x
+  167593L83  $2,012,880,000       $24.5M   3.510%   5.000%        76%       14.8x
+  167593L91  $2,012,880,000       $25.7M   3.560%   5.000%        74%       15.4x
+  167593M25  $2,012,880,000       $27.0M   3.620%   5.000%        73%       16.1x
+  167593M33  $2,012,880,000       $28.4M   3.670%   5.000%        72%       16.7x
+  167593M41  $2,012,880,000      $161.4M   4.180%   4.000%        70%       59.6x
+  167593M58  $2,012,880,000      $156.2M   3.850%   5.000%        66%       75.2x
+  167593M66  $2,012,880,000      $117.8M   4.020%   5.000%        64%       60.0x
+  167593M74  $2,012,880,000       $71.0M   4.220%   4.000%        62%       34.0x
+  167593H62  $2,012,880,000      $400.0M   4.472%   4.472%        65%       94.6x
+  167593H70  $2,012,880,000      $400.0M   4.572%   4.572%        63%       94.6x
+
+  Issue total is the par of the whole offering; CUSIP par is this maturity's share of it. YTM is
+  the reoffering yield from the statement. Volume vs average compares this CUSIP's expected annual
+  trade count with the median municipal CUSIP. Maturities that have already redeemed are marked
+  and not scored.
+
+  ! No traded price found for 34 CUSIP(s). EMMA refuses automated requests, so the tool links out
+  ! rather than scraping it; supply a trade extract with --trades for a priced comparison.
+
+EXECUTED TRADES  (from do77xleebadg5qj7.xlsx)
+----------------------------------------------------------------------------------------------------
+  Sample          : 582,025 trades in 41,953 CUSIPs, 2025-10-24 to 2026-06-30 (250 days)
+  Trade size      : median $75.0K, mean $682.2K
+  Odd lots        : 52.1% of trades but only 2.49% of par
+  Seasoning       : of a new issue's first 90 days of trading, 42% when-issued (before settlement), 26% days 0-30, 26% days 31-90, 6% days 91-365
+
+  No CUSIP from this statement appears in the trade file, so there is no
+  realised-versus-predicted comparison. The file is still used as a market
+  sample to calibrate the volume model.
+
+  What this sample can and cannot support:
+    - This extract is almost entirely new-issue and early secondary trading (0 of 582,025 trades
+      are more than a year after issue). It measures the odd-lot share, trade size and the
+      first-year seasoning curve well, but it contains no steady-state trading, so it cannot
+      calibrate the steady-state trade count or the first-year multiple.
+    - The size-to-frequency slope uses total par traded as a stand-in for par outstanding, which
+      a trade extract does not carry. Measurement error in the explanatory variable biases the
+      slope toward zero, so treat 0.412 as a lower bound on the true size effect.
+    - The window is 250 days, so annualised figures extrapolate from less than a year and carry
+      whatever seasonality that period had.
+
+WARNINGS
+----------------------------------------------------------------------------------------------------
+  ! None of the 34 CUSIPs in this statement appear in the trade file, so there is no realised-versus-predicted comparison. The file still calibrates the volume model as a market sample.
+
+====================================================================================================
+This tool reads a disclosure document and applies a documented, editable
+scoring framework to it. The price and volume figures are model estimates,
+not quotes, forecasts or investment advice. Indicator directions are
+hypotheses drawn from the framework spreadsheet, not findings. Verify every
+extracted value against the cited page before relying on it.
+====================================================================================================

@@ -1,0 +1,1451 @@
+{
+  "name": "O'Hare 2018 OS predictive data points",
+  "version": "1.0.0",
+  "description": "31 official-statement data points that may predict municipal bond price and trade volume, transcribed from O_Hare_2018_OS_Predictive_Data_Points.xlsx. Each indicator carries a scoring rule that turns the extracted value into a -2..+2 verdict for price and for trade volume, plus the basis-point and trade-count effects used by the prediction models.",
+  "source": "O_Hare_2018_OS_Predictive_Data_Points.xlsx (Predictive Data Points tab)",
+  "score_scale": {
+    "min": -2.0,
+    "max": 2.0,
+    "meaning": "positive = supportive of a higher price / more trading"
+  },
+  "indicators": [
+    {
+      "n": 1,
+      "id": "total_par",
+      "category": "Issue structure",
+      "name": "Total par amount",
+      "source_name": "Total par amount",
+      "feature": "log(issue_par)",
+      "hypothesis": "Larger size -> lower yield, higher volume",
+      "framework_link": "Liquidity / transaction-cost trends",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "cover page",
+      "price_rationale": "Large, benchmark-size deals usually carry a smaller liquidity premium, so they price tighter than small issues of similar credit.",
+      "volume_rationale": "Bigger issues spread across more holders and dealers, so more secondary trading; size is one of the strongest predictors of muni trade frequency.",
+      "price": {
+        "type": "bands",
+        "metric": "issue_par",
+        "bands": [
+          [
+            0,
+            25000000.0,
+            -2
+          ],
+          [
+            25000000.0,
+            100000000.0,
+            -1
+          ],
+          [
+            100000000.0,
+            500000000.0,
+            0.5
+          ],
+          [
+            500000000.0,
+            1000000000.0,
+            1.5
+          ],
+          [
+            1000000000.0,
+            null,
+            2
+          ]
+        ],
+        "bp_scale": 4.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "issue_par",
+        "bands": [
+          [
+            0,
+            25000000.0,
+            -2
+          ],
+          [
+            25000000.0,
+            100000000.0,
+            -1
+          ],
+          [
+            100000000.0,
+            500000000.0,
+            0.5
+          ],
+          [
+            500000000.0,
+            1000000000.0,
+            1.5
+          ],
+          [
+            1000000000.0,
+            null,
+            2
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 6.0
+      }
+    },
+    {
+      "n": 2,
+      "id": "amt_series",
+      "category": "Tax status",
+      "name": "AMT series present",
+      "source_name": "Series 2018A: AMT",
+      "feature": "is_AMT (0/1)",
+      "hypothesis": "AMT -> higher yield, lower retail volume",
+      "framework_link": "Tax exemption",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "cover page; inside cover",
+      "price_rationale": "AMT bonds have to pay more yield because the buyer base excludes investors subject to the alternative minimum tax.",
+      "volume_rationale": "Fewer buyers (individuals subject to AMT avoid it; some funds restrict it), so retail trading is likely thinner than in non-AMT bonds.",
+      "price": {
+        "type": "bool",
+        "metric": "has_amt",
+        "true_score": -1.0,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "has_amt",
+        "true_score": -1.0,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 3,
+      "id": "nonamt_series",
+      "category": "Tax status",
+      "name": "Non-AMT tax-exempt series present",
+      "source_name": "Series 2018B: Non-AMT tax-exempt",
+      "feature": "is_tax_exempt (0/1)",
+      "hypothesis": "Non-AMT -> lowest yield, highest retail volume",
+      "framework_link": "Tax exemption",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "cover page; inside cover",
+      "price_rationale": "Broadest tax-exempt buyer base, so lowest yields of the series at comparable maturities.",
+      "volume_rationale": "Appeals to retail and muni funds, so likely the most frequent odd-lot trading.",
+      "price": {
+        "type": "bool",
+        "metric": "has_non_amt",
+        "true_score": 1.0,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "has_non_amt",
+        "true_score": 1.0,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 4,
+      "id": "taxable_series",
+      "category": "Tax status",
+      "name": "Taxable series present",
+      "source_name": "Series 2018C: Taxable",
+      "feature": "is_taxable (0/1)",
+      "hypothesis": "Taxable -> Treasury-linked pricing, block-size trades",
+      "framework_link": "Tax exemption",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "cover page; inside cover",
+      "price_rationale": "Priced as a spread to Treasuries/corporates rather than the muni curve, so it moves with the taxable market.",
+      "volume_rationale": "Draws non-traditional buyers (insurers, pensions, foreign investors), so likely fewer but larger institutional block trades.",
+      "price": {
+        "type": "bool",
+        "metric": "has_taxable",
+        "true_score": 0.0,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "has_taxable",
+        "true_score": -0.5,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 5,
+      "id": "state_tax_exempt",
+      "category": "Tax status",
+      "name": "In-state income tax treatment",
+      "source_name": "Illinois state tax",
+      "feature": "state_tax_exempt (0/1)",
+      "hypothesis": "Not state-exempt -> higher yield, lower in-state retail volume",
+      "framework_link": "Tax exemption",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "cover page; TAX MATTERS",
+      "price_rationale": "Losing the usual in-state tax advantage means local investors may need a higher yield.",
+      "volume_rationale": "Less of the home-state retail demand that normally drives muni trading.",
+      "price": {
+        "type": "bool",
+        "metric": "state_tax_exempt",
+        "true_score": 1.0,
+        "false_score": -1.0,
+        "bp_scale": 3.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "state_tax_exempt",
+        "true_score": 1.0,
+        "false_score": -1.0,
+        "bp_scale": 0.0,
+        "pct_scale": 6.0
+      }
+    },
+    {
+      "n": 6,
+      "id": "pledge_type",
+      "category": "Security",
+      "name": "Type of pledge",
+      "source_name": "Type of pledge",
+      "feature": "is_revenue_bond (0/1); sector",
+      "hypothesis": "Revenue bond -> higher yield, event-driven volume",
+      "framework_link": "GO vs. revenue bonds",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "cover page; SECURITY FOR THE BONDS",
+      "price_rationale": "Revenue bonds typically yield more than general obligation bonds; credit depends on the enterprise rather than taxing power.",
+      "volume_rationale": "Trades react to news about the pledged enterprise (traffic, airline health, utility demand).",
+      "price": {
+        "type": "bool",
+        "metric": "is_revenue_bond",
+        "true_score": -1.0,
+        "false_score": 1.0,
+        "bp_scale": 3.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "is_revenue_bond",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 3.0
+      }
+    },
+    {
+      "n": 7,
+      "id": "parity_debt",
+      "category": "Security",
+      "name": "Lien position and parity debt outstanding",
+      "source_name": "Lien and parity debt",
+      "feature": "parity_debt_outstanding",
+      "hypothesis": "More comparables -> more accurate pricing, higher liquidity",
+      "framework_link": "Liquidity",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "SECURITY / AIRPORT OBLIGATIONS",
+      "price_rationale": "A large family of same-credit bonds gives many secondary-market comparables, which supports price discovery and tighter pricing.",
+      "volume_rationale": "A well-known, heavily issued credit has many dealers making markets, so it trades more readily.",
+      "price": {
+        "type": "bands",
+        "metric": "parity_debt",
+        "bands": [
+          [
+            0,
+            500000000.0,
+            -1
+          ],
+          [
+            500000000.0,
+            2000000000.0,
+            0
+          ],
+          [
+            2000000000.0,
+            5000000000.0,
+            1
+          ],
+          [
+            5000000000.0,
+            null,
+            1.5
+          ]
+        ],
+        "bp_scale": 3.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "parity_debt",
+        "bands": [
+          [
+            0,
+            500000000.0,
+            -1
+          ],
+          [
+            500000000.0,
+            2000000000.0,
+            0
+          ],
+          [
+            2000000000.0,
+            5000000000.0,
+            1
+          ],
+          [
+            5000000000.0,
+            null,
+            1.5
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 5.0
+      }
+    },
+    {
+      "n": 8,
+      "id": "underlying_ratings",
+      "category": "Credit",
+      "name": "Underlying ratings",
+      "source_name": "Underlying ratings",
+      "feature": "rating_notch (numeric); n_ratings",
+      "hypothesis": "Higher rating -> lower yield; rating actions -> volume spikes",
+      "framework_link": "Credit ratings",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "RATINGS",
+      "price_rationale": "Ratings are the main driver of credit spread. A missing major agency can exclude rating-constrained buyers.",
+      "volume_rationale": "Rating changes or outlook changes often trigger bursts of trading.",
+      "price": {
+        "type": "bands",
+        "metric": "rating_notch",
+        "bands": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            4,
+            1.5
+          ],
+          [
+            4,
+            6,
+            0.5
+          ],
+          [
+            6,
+            8,
+            -0.5
+          ],
+          [
+            8,
+            11,
+            -1.5
+          ],
+          [
+            11,
+            null,
+            -2
+          ]
+        ],
+        "bp_scale": 12.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "n_ratings",
+        "bands": [
+          [
+            0,
+            1,
+            -1
+          ],
+          [
+            1,
+            2,
+            -0.5
+          ],
+          [
+            2,
+            3,
+            0.5
+          ],
+          [
+            3,
+            null,
+            1
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 4.0
+      }
+    },
+    {
+      "n": 9,
+      "id": "bond_insurance",
+      "category": "Credit",
+      "name": "Bond insurance",
+      "source_name": "Bond insurance",
+      "feature": "is_insured (0/1); insurer",
+      "hypothesis": "Insured -> lower yield, more retail trades",
+      "framework_link": "Credit ratings / bond insurance",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "cover page; BOND INSURANCE; RATINGS",
+      "price_rationale": "Insurance lifts the rating, which should lower the yield versus uninsured bonds of the same credit.",
+      "volume_rationale": "Insured bonds are favoured by retail buyers, so they may trade more often in small lots.",
+      "price": {
+        "type": "bool",
+        "metric": "any_insured",
+        "true_score": 1.0,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "any_insured",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 10,
+      "id": "coupon_structure",
+      "category": "Coupon and price",
+      "name": "Premium vs. discount coupons",
+      "source_name": "Premium vs. discount coupons",
+      "feature": "coupon; price_premium",
+      "hypothesis": "Discount coupon -> higher yield, lower liquidity in rising rates",
+      "framework_link": "Interest-rate risk; transaction costs",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "inside cover maturity schedule",
+      "price_rationale": "Discount bonds risk falling below the tax de minimis threshold when rates rise, so they carry wider yields.",
+      "volume_rationale": "Discount bonds can become hard to sell after rate rises; transaction costs as a percent of price rise when prices fall.",
+      "price": {
+        "type": "bands",
+        "metric": "discount_share",
+        "bands": [
+          [
+            0,
+            0.05,
+            1
+          ],
+          [
+            0.05,
+            0.25,
+            0
+          ],
+          [
+            0.25,
+            0.5,
+            -1
+          ],
+          [
+            0.5,
+            null,
+            -1.5
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "discount_share",
+        "bands": [
+          [
+            0,
+            0.05,
+            0.5
+          ],
+          [
+            0.05,
+            0.25,
+            0
+          ],
+          [
+            0.25,
+            0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            null,
+            -1
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 11,
+      "id": "optional_call",
+      "category": "Call features",
+      "name": "Optional par call",
+      "source_name": "Optional par call",
+      "feature": "years_to_call; priced_to_call (0/1)",
+      "hypothesis": "Callable -> higher yield vs. non-call; volume rises near the call date",
+      "framework_link": "Call risk",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "REDEMPTION PROVISIONS",
+      "price_rationale": "Premium callable bonds are priced to the call date, creating negative convexity; the yield-to-worst switches as rates move.",
+      "volume_rationale": "Trading tends to rise near the call date and around refunding announcements. CUSIPs change if bonds are partially refunded.",
+      "price": {
+        "type": "bands",
+        "metric": "callable_share",
+        "bands": [
+          [
+            0,
+            0.1,
+            0.5
+          ],
+          [
+            0.1,
+            0.5,
+            0
+          ],
+          [
+            0.5,
+            null,
+            -0.5
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "callable_share",
+        "bands": [
+          [
+            0,
+            0.1,
+            0
+          ],
+          [
+            0.1,
+            0.5,
+            0.25
+          ],
+          [
+            0.5,
+            null,
+            0.5
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 12,
+      "id": "make_whole_call",
+      "category": "Call features",
+      "name": "Make-whole call",
+      "source_name": "Make-whole call (taxable)",
+      "feature": "make_whole (0/1); MW spread (bp)",
+      "hypothesis": "Small call premium",
+      "framework_link": "Call risk",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "REDEMPTION PROVISIONS",
+      "price_rationale": "A make-whole call protects investors, so there is little call-risk premium in the yield.",
+      "volume_rationale": "Little call-driven trading.",
+      "price": {
+        "type": "bool",
+        "metric": "has_make_whole",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 13,
+      "id": "sinking_fund",
+      "category": "Maturity structure",
+      "name": "Sinking-fund term bonds",
+      "source_name": "Sinking-fund term bonds",
+      "feature": "avg_life_years; is_term (0/1)",
+      "hypothesis": "Shorter average life -> lower duration risk",
+      "framework_link": "Interest-rate risk",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "REDEMPTION PROVISIONS - mandatory sinking fund",
+      "price_rationale": "The average life of a sinking-fund term bond is shorter than its stated maturity, so it should be priced off average life.",
+      "volume_rationale": "Large term bonds are the institutional trading vehicles of the deal.",
+      "price": {
+        "type": "bool",
+        "metric": "has_sinking_fund",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "has_sinking_fund",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 14,
+      "id": "size_by_maturity",
+      "category": "Maturity structure",
+      "name": "Size distribution by CUSIP",
+      "source_name": "Size by maturity",
+      "feature": "log(cusip_par)",
+      "hypothesis": "Larger CUSIP -> more trades, tighter bid/ask",
+      "framework_link": "Transaction costs (odd-lot vs. block)",
+      "applies": "per_cusip",
+      "sector": null,
+      "os_hint": "inside cover maturity schedule",
+      "price_rationale": "Small serial CUSIPs carry larger liquidity premiums when they are resold.",
+      "volume_rationale": "Small CUSIPs trade rarely and in odd lots, which costs materially more than block trades. Large CUSIPs trade more often.",
+      "price": {
+        "type": "bands",
+        "metric": "median_cusip_par",
+        "bands": [
+          [
+            0,
+            2000000.0,
+            -1.5
+          ],
+          [
+            2000000.0,
+            10000000.0,
+            -0.5
+          ],
+          [
+            10000000.0,
+            50000000.0,
+            0.5
+          ],
+          [
+            50000000.0,
+            null,
+            1.5
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "share_par_in_large_cusips",
+        "bands": [
+          [
+            0,
+            0.3,
+            -1
+          ],
+          [
+            0.3,
+            0.6,
+            0.5
+          ],
+          [
+            0.6,
+            null,
+            1.5
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 15,
+      "id": "reoffering_yields",
+      "category": "Pricing at issue",
+      "name": "Reoffering yield range",
+      "source_name": "Reoffering yields",
+      "feature": "yield_at_issue; spread_to_benchmark",
+      "hypothesis": "Issue spread -> future spread",
+      "framework_link": "Pricing",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "inside cover maturity schedule",
+      "price_rationale": "The initial yield is the baseline for secondary pricing. The spread to the AAA benchmark at issue measures the credit and liquidity premium.",
+      "volume_rationale": "A big gap between the initial and later trade prices often brings heavy trading in the first days after issue.",
+      "price": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 16,
+      "id": "denominations",
+      "category": "Distribution",
+      "name": "Minimum denomination",
+      "source_name": "Denominations",
+      "feature": "min_denom",
+      "hypothesis": "More retail trades",
+      "framework_link": "Retail access / transaction costs",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "THE BONDS - general description",
+      "price_rationale": "A standard $5,000 minimum has no direct price effect.",
+      "volume_rationale": "A low minimum lets retail investors buy, so there are more small trades (at higher per-trade cost).",
+      "price": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "min_denom",
+        "bands": [
+          [
+            0,
+            5001,
+            1
+          ],
+          [
+            5001,
+            100001,
+            -0.5
+          ],
+          [
+            100001,
+            null,
+            -1.5
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 6.0
+      }
+    },
+    {
+      "n": 17,
+      "id": "underwriting_syndicate",
+      "category": "Distribution",
+      "name": "Underwriting syndicate and discount",
+      "source_name": "Underwriting syndicate",
+      "feature": "n_underwriters; uw_discount_per_1000",
+      "hypothesis": "More dealers -> more secondary trading",
+      "framework_link": "Distribution / liquidity",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "UNDERWRITING",
+      "price_rationale": "The spread paid to underwriters reflects how hard the deal was to sell; a wider spread suggests weaker demand.",
+      "volume_rationale": "A larger syndicate means more dealers holding and making markets in the bonds.",
+      "price": {
+        "type": "bands",
+        "metric": "uw_discount_per_1000",
+        "bands": [
+          [
+            0,
+            4,
+            1
+          ],
+          [
+            4,
+            6,
+            0.5
+          ],
+          [
+            6,
+            8,
+            -0.5
+          ],
+          [
+            8,
+            null,
+            -1.5
+          ]
+        ],
+        "bp_scale": 3.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "n_underwriters",
+        "bands": [
+          [
+            0,
+            3,
+            -1
+          ],
+          [
+            3,
+            8,
+            0
+          ],
+          [
+            8,
+            15,
+            0.75
+          ],
+          [
+            15,
+            null,
+            1.5
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 5.0
+      }
+    },
+    {
+      "n": 18,
+      "id": "retail_distribution",
+      "category": "Distribution",
+      "name": "Retail distribution agreements",
+      "source_name": "Retail distribution agreements",
+      "feature": "retail_distribution (0/1)",
+      "hypothesis": "More retail -> higher trade count",
+      "framework_link": "Transaction costs (retail)",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "UNDERWRITING",
+      "price_rationale": "Broad retail placement can support tighter initial pricing.",
+      "volume_rationale": "Retail holders trade in small lots, so expect a higher trade count with lower average size.",
+      "price": {
+        "type": "bool",
+        "metric": "has_retail_distribution",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 2.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "has_retail_distribution",
+        "true_score": 1.0,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 8.0
+      }
+    },
+    {
+      "n": 19,
+      "id": "sources_uses",
+      "category": "Use of proceeds",
+      "name": "Sources and uses of funds",
+      "source_name": "Sources and uses",
+      "feature": "pct_new_money; dsrf_pct",
+      "hypothesis": "Reserve / capitalized interest -> modestly lower risk",
+      "framework_link": "Credit",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "SOURCES AND USES OF FUNDS",
+      "price_rationale": "New-money construction carries build risk; a debt service reserve and capitalized interest cushion early debt service.",
+      "volume_rationale": "Neutral for volume; refunded portions retire older CUSIPs.",
+      "price": {
+        "type": "bands",
+        "metric": "reserve_plus_capi_share",
+        "bands": [
+          [
+            0,
+            0.02,
+            -0.5
+          ],
+          [
+            0.02,
+            0.08,
+            0.5
+          ],
+          [
+            0.08,
+            null,
+            1
+          ]
+        ],
+        "bp_scale": 2.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 20,
+      "id": "rate_covenant",
+      "category": "Credit",
+      "name": "Rate covenant / coverage requirement",
+      "source_name": "Rate covenant",
+      "feature": "coverage_covenant",
+      "hypothesis": "Higher covenant -> lower yield",
+      "framework_link": "Credit",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "SECURITY - rate covenant / coverage requirement",
+      "price_rationale": "A stronger rate covenant supports credit quality by requiring rates sufficient to cover debt service.",
+      "volume_rationale": "A covenant breach would trigger a disclosure event and heavy trading.",
+      "price": {
+        "type": "bands",
+        "metric": "coverage_covenant",
+        "bands": [
+          [
+            0,
+            1.1,
+            -1.5
+          ],
+          [
+            1.1,
+            1.2,
+            0
+          ],
+          [
+            1.2,
+            1.35,
+            1
+          ],
+          [
+            1.35,
+            null,
+            1.5
+          ]
+        ],
+        "bp_scale": 4.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 21,
+      "id": "historical_coverage",
+      "category": "Credit",
+      "name": "Historical debt service coverage",
+      "source_name": "Historical senior lien coverage",
+      "feature": "dscr_actual",
+      "hypothesis": "Low coverage -> higher yield",
+      "framework_link": "Credit",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "financial appendix - coverage table",
+      "price_rationale": "Thin realised coverage suggests a wider spread; the credit leans on rate-setting agreements rather than a cushion.",
+      "volume_rationale": "Coverage trends in annual filings act as a trading trigger.",
+      "price": {
+        "type": "bands",
+        "metric": "dscr_actual",
+        "bands": [
+          [
+            0,
+            1.05,
+            -2
+          ],
+          [
+            1.05,
+            1.15,
+            -1
+          ],
+          [
+            1.15,
+            1.4,
+            0.5
+          ],
+          [
+            1.4,
+            2.0,
+            1.5
+          ],
+          [
+            2.0,
+            null,
+            2
+          ]
+        ],
+        "bp_scale": 8.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 22,
+      "id": "airline_agreements",
+      "category": "Credit",
+      "name": "Airline use and lease agreements (residual)",
+      "source_name": "Airline Use and Lease Agreements",
+      "feature": "residual_agreement (0/1)",
+      "hypothesis": "Stable -> lower yield",
+      "framework_link": "Credit",
+      "applies": "issue",
+      "sector": "airport",
+      "os_hint": "AIRLINE USE AND LEASE AGREEMENTS",
+      "price_rationale": "Residual-style agreements make the airlines responsible for shortfalls, which supports credit.",
+      "volume_rationale": "Lowers event risk, so steadier trading.",
+      "price": {
+        "type": "bool",
+        "metric": "residual_agreement",
+        "true_score": 1.0,
+        "false_score": -0.5,
+        "bp_scale": 3.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 23,
+      "id": "airline_concentration",
+      "category": "Credit",
+      "name": "Airline / customer concentration",
+      "source_name": "Airline concentration",
+      "feature": "top2_airline_share",
+      "hypothesis": "Concentration -> higher yield, event volume",
+      "framework_link": "Credit / event risk",
+      "applies": "issue",
+      "sector": "airport",
+      "os_hint": "airline market share discussion",
+      "price_rationale": "Heavy exposure to two carriers means their credit health feeds directly into the bonds' spread.",
+      "volume_rationale": "Airline credit events trigger trading spikes.",
+      "price": {
+        "type": "bands",
+        "metric": "top2_share",
+        "bands": [
+          [
+            0,
+            0.4,
+            1
+          ],
+          [
+            0.4,
+            0.6,
+            0
+          ],
+          [
+            0.6,
+            0.8,
+            -1
+          ],
+          [
+            0.8,
+            null,
+            -2
+          ]
+        ],
+        "bp_scale": 6.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "top2_share",
+        "bands": [
+          [
+            0,
+            0.4,
+            0
+          ],
+          [
+            0.4,
+            0.6,
+            0.25
+          ],
+          [
+            0.6,
+            null,
+            0.75
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 4.0
+      }
+    },
+    {
+      "n": 24,
+      "id": "passenger_traffic",
+      "category": "Demand",
+      "name": "Passenger traffic and growth",
+      "source_name": "Passenger traffic",
+      "feature": "enplanement_growth; od_share",
+      "hypothesis": "Higher growth -> lower yield",
+      "framework_link": "Credit",
+      "applies": "issue",
+      "sector": "airport",
+      "os_hint": "AIRLINE TRAFFIC / enplanements",
+      "price_rationale": "Growing traffic and a strong local origin-and-destination base support revenues and tighter spreads.",
+      "volume_rationale": "Traffic shocks (pandemic, recession) drive repricing and volume.",
+      "price": {
+        "type": "bands",
+        "metric": "enplanement_cagr",
+        "bands": [
+          [
+            -1,
+            0,
+            -1.5
+          ],
+          [
+            0,
+            0.015,
+            0
+          ],
+          [
+            0.015,
+            0.035,
+            1
+          ],
+          [
+            0.035,
+            null,
+            1.5
+          ]
+        ],
+        "bp_scale": 5.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 25,
+      "id": "cost_per_enplanement",
+      "category": "Credit",
+      "name": "Airline cost per enplaned passenger (CPE)",
+      "source_name": "Airline cost per enplaned passenger (CPE)",
+      "feature": "cpe",
+      "hypothesis": "Higher CPE -> higher yield",
+      "framework_link": "Credit",
+      "applies": "issue",
+      "sector": "airport",
+      "os_hint": "financial appendix - cost per enplaned passenger",
+      "price_rationale": "A low CPE means the airport is cost-competitive and has room to raise charges; a rising CPE from the capital programme is a risk.",
+      "volume_rationale": "Neutral for volume.",
+      "price": {
+        "type": "bands",
+        "metric": "cpe",
+        "bands": [
+          [
+            0,
+            10,
+            1.5
+          ],
+          [
+            10,
+            18,
+            0.5
+          ],
+          [
+            18,
+            25,
+            -0.5
+          ],
+          [
+            25,
+            null,
+            -1.5
+          ]
+        ],
+        "bp_scale": 3.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 26,
+      "id": "leverage",
+      "category": "Credit",
+      "name": "Leverage (debt per enplanement)",
+      "source_name": "Leverage",
+      "feature": "debt_per_enplanement",
+      "hypothesis": "Higher leverage -> higher yield",
+      "framework_link": "Credit",
+      "applies": "issue",
+      "sector": "airport",
+      "os_hint": "financial appendix - debt per enplanement",
+      "price_rationale": "Rising leverage per passenger widens spreads.",
+      "volume_rationale": "Neutral for volume.",
+      "price": {
+        "type": "bands",
+        "metric": "debt_per_enplanement",
+        "bands": [
+          [
+            0,
+            100,
+            1.5
+          ],
+          [
+            100,
+            180,
+            0.5
+          ],
+          [
+            180,
+            250,
+            -0.5
+          ],
+          [
+            250,
+            null,
+            -1.5
+          ]
+        ],
+        "bp_scale": 6.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 27,
+      "id": "capital_program",
+      "category": "Supply",
+      "name": "Future capital programme / planned issuance",
+      "source_name": "Future capital program",
+      "feature": "planned_issuance",
+      "hypothesis": "More supply -> wider spreads, more trading",
+      "framework_link": "Supply / market capacity",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "capital programme appendix",
+      "price_rationale": "Heavy future borrowing by the same credit pressures spreads and raises leverage.",
+      "volume_rationale": "New deals create comparable bonds and cause portfolio swaps, lifting secondary activity around each new sale.",
+      "price": {
+        "type": "bands",
+        "metric": "capital_program_to_par",
+        "bands": [
+          [
+            0,
+            1,
+            0.5
+          ],
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            3,
+            6,
+            -1
+          ],
+          [
+            6,
+            null,
+            -1.5
+          ]
+        ],
+        "bp_scale": 5.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bands",
+        "metric": "capital_program_to_par",
+        "bands": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            3,
+            0.5
+          ],
+          [
+            3,
+            null,
+            1
+          ]
+        ],
+        "bp_scale": 0.0,
+        "pct_scale": 5.0
+      }
+    },
+    {
+      "n": 28,
+      "id": "disclosure_record",
+      "category": "Disclosure",
+      "name": "Continuing disclosure record",
+      "source_name": "Continuing disclosure record",
+      "feature": "disclosure_lapses (count)",
+      "hypothesis": "Late filings -> small yield premium",
+      "framework_link": "Information quality",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "CONTINUING DISCLOSURE",
+      "price_rationale": "A weaker disclosure track record can add a risk premium.",
+      "volume_rationale": "Delayed information means trading catches up when news is finally filed.",
+      "price": {
+        "type": "bands",
+        "metric": "disclosure_lapses",
+        "bands": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            3,
+            -0.5
+          ],
+          [
+            3,
+            null,
+            -1.5
+          ]
+        ],
+        "bp_scale": 2.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    },
+    {
+      "n": 29,
+      "id": "pension_exposure",
+      "category": "Credit",
+      "name": "Related-government pension / fiscal stress",
+      "source_name": "City pension exposure",
+      "feature": "parent_city_rating",
+      "hypothesis": "Related-government stress -> wider spreads",
+      "framework_link": "Credit / headline risk",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "pension / retirement funds discussion",
+      "price_rationale": "Headline risk from the parent government's finances can spill over, even where the enterprise revenues are legally separate.",
+      "volume_rationale": "Parent downgrade news may spark trading across all of the issuer's CUSIPs.",
+      "price": {
+        "type": "bool",
+        "metric": "pension_stress_flagged",
+        "true_score": -1.0,
+        "false_score": 0.5,
+        "bp_scale": 4.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "pension_stress_flagged",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 3.0
+      }
+    },
+    {
+      "n": 30,
+      "id": "global_clearance",
+      "category": "Distribution",
+      "name": "Global clearance (DTC / Euroclear / ISIN)",
+      "source_name": "Global clearance",
+      "feature": "global_clearance (0/1)",
+      "hypothesis": "More buyers -> tighter pricing",
+      "framework_link": "Liquidity",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "BOOK-ENTRY / GLOBAL CLEARANCE",
+      "price_rationale": "A wider investor base, especially for a taxable series, supports tighter pricing.",
+      "volume_rationale": "Foreign institutional access supports block trading.",
+      "price": {
+        "type": "bool",
+        "metric": "global_clearance",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 2.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "bool",
+        "metric": "global_clearance",
+        "true_score": 0.5,
+        "false_score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 4.0
+      }
+    },
+    {
+      "n": 31,
+      "id": "pricing_dates",
+      "category": "Timing",
+      "name": "Pricing and delivery dates",
+      "source_name": "Pricing and delivery dates",
+      "feature": "pricing_date; benchmark level",
+      "hypothesis": "Context variable",
+      "framework_link": "Market context",
+      "applies": "issue",
+      "sector": null,
+      "os_hint": "cover page date / delivery date",
+      "price_rationale": "Market conditions on the pricing date (rate levels, fund flows) set the starting point for every maturity.",
+      "volume_rationale": "Year-end issuance often coincides with lower dealer balance-sheet capacity.",
+      "price": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      },
+      "volume": {
+        "type": "fixed",
+        "score": 0.0,
+        "bp_scale": 0.0,
+        "pct_scale": 0.0
+      }
+    }
+  ]
+}

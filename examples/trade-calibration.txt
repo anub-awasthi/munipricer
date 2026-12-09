@@ -1,0 +1,42 @@
+582,025 trades in 41,953 CUSIPs
+window: 2025-10-24 to 2026-06-30 (250 days)
+trade size: median $75,000, mean $682,191
+odd lots: 52.1% of trades, 2.49% of par
+
+odd-lot share by CUSIP size:
+  Small (<$5M)        55.1%   median trade $200,714
+  Medium ($5-50M)     51.6%   median trade $932,000
+  Large (>=$50M)      48.4%   median trade $2,059,744
+
+seasoning, from 10,102 issues observed 90+ days after issue:
+  when-issued (before settlement)     42.0%
+  days 0-30                           26.3%
+  days 31-90                          26.2%
+  days 91-365                          5.6%
+
+trades per CUSIP per day, by age:
+  days 0-7       0.2057
+  days 8-30      0.1391
+  days 31-60     0.0883
+  days 61-90     0.0724
+
+size to frequency: log10(trades) = -1.848 + 0.412 x log10(par traded)  (n=41,426, R^2=0.29)
+
+what this sample can and cannot support:
+  - This extract is almost entirely new-issue and early secondary trading (0 of 582,025 trades
+    are more than a year after issue). It measures the odd-lot share, trade size and the first-
+    year seasoning curve well, but it contains no steady-state trading, so it cannot calibrate
+    the steady-state trade count or the first-year multiple.
+  - The size-to-frequency slope uses total par traded as a stand-in for par outstanding, which a
+    trade extract does not carry. Measurement error in the explanatory variable biases the slope
+    toward zero, so treat 0.412 as a lower bound on the true size effect.
+  - The window is 250 days, so annualised figures extrapolate from less than a year and carry
+    whatever seasonality that period had.
+
+wrote examples/calibrated-model.json
+  - odd_lot_share: measured per size bucket from 582,025 trades (Small (<$5M) 55.1%, Medium ($5-50M) 51.6%, Large (>=$50M) 48.4%)
+  - avg_trade_size: median observed trade size per bucket (Small (<$5M) $200,714, Medium ($5-50M) $932,000, Large (>=$50M) $2,059,744)
+  - observed_price_range_bp: 72.7 bp median intraday price range per CUSIP, recorded for reference (it bounds the effective spread from above rather than measuring it, since the extract has no trade-side flag)
+  - seasoning curve recorded from 10,102 issues observed 90+ days after issue
+
+use it with: munibond analyze STATEMENT.pdf --model examples/calibrated-model.json
