@@ -65,8 +65,8 @@ PLAIN_FIELDS = len(meta["categories"]["sector"]) <= 1
 if not p.synthetic:
     st.success(f"This model is trained on **real MSRB trades**: {mt['n_fit'] + mt['n_valid'] + mt['n_test']:,} trades from "
                f"{meta.get('t0', '')} to {meta['as_of']}, with the last {mt['n_test']:,} held out to test it. Prices are as of "
-               f"**{meta['as_of']}**, the last day in the data. The trade file has no rating, state or sector, so this "
-               "model prices from coupon, maturity, trade size and side, and trade history.", icon="✅")
+               f"**{meta['as_of']}**, the last day in the data. The trade file has no rating, state, sector or "
+               "buy/sell flag, so this model gives a mid-market price from coupon, maturity, trade size and trade history.", icon="✅")
 if p.synthetic:
     st.warning("This model is trained on **simulated** trade data. The numbers show how the tool works, not what the "
                "market is doing. Retrain on MSRB data (see README) before using any price here.", icon="⚠️")
@@ -138,8 +138,13 @@ def price_tab():
                                                             max_value=p.as_of.date())
 
         st.divider()
-        st.markdown("**Your side of the trade**")
-        tt = st.radio("side", ["Buying from a dealer", "Selling to a dealer", "Dealer-to-dealer / neutral"], label_visibility="collapsed")
+        if p.has_side:
+            st.markdown("**Your side of the trade**")
+            tt = st.radio("side", ["Buying from a dealer", "Selling to a dealer", "Dealer-to-dealer / neutral"], label_visibility="collapsed")
+        else:
+            tt = "Dealer-to-dealer / neutral"
+            st.caption("This is a mid-market price. The MSRB file this model learned from has no buy/sell flag, so it "
+                       "cannot add a dealer's markup. The simulated demo (switch at the top) shows that feature.")
         # MSRB convention: S = dealer sells to a customer (you buy), P = dealer purchases from a customer (you sell)
         bond["trade_type"] = {"Buying from a dealer": "S", "Selling to a dealer": "P", "Dealer-to-dealer / neutral": "D"}[tt]
         bond["par_traded"] = st.select_slider("Trade size (face value)", [5000, 10000, 25000, 50000, 100000, 250000, 1000000],

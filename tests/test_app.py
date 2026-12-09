@@ -75,6 +75,7 @@ def test_real_model_is_the_default_and_demo_is_one_click_away(monkeypatch):
     at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=180).run()
     assert not at.exception, [str(e) for e in at.exception]
     assert at.success and "real MSRB trades" in at.success[0].value and not at.warning
+    assert not any("Selling to a dealer" in r.options for r in at.radio)   # no buy/sell flag in the real file
     assert 50 < float(at.tabs[0].metric[0].value) < 150
     assert at.tabs[1].dataframe[0].value["Model price"].between(50, 150).sum() > 20
     at.radio(key="model_choice").set_value("Simulated market (demo)").run()

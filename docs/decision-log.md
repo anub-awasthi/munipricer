@@ -203,8 +203,8 @@ June 30, 2026, the last day in the data. The repository carries the trained mode
 per bond with its last trade, not the trade file. Anubhav made the call to publish the per-bond table so that CUSIP
 lookup and comparable bonds work on real bonds.
 
-**What it cost.** The MSRB trade file has no rating, state or sector, so the real-data model cannot use them and the
-app stops asking for them. The simulated market, which has those fields, stays one click away as a demo and is
+**What it cost.** The MSRB trade file has no rating, state, sector or buy/sell flag, so the real-data model cannot
+use them and the app stops asking for them; its price is mid-market, with no dealer markup. The simulated market, which has those fields, stays one click away as a demo and is
 labelled as one. In the statement tab the real model prices each bond from its coupon, maturity and call date as a
 bond with no trade history, and the statement's credit factors appear in the scorecard, not in the price.
 

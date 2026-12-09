@@ -133,7 +133,8 @@ Full detail with commands to reproduce each number: *Evidence_Evaluation*.
 
 **What the evidence does not show.** The real extract is four months of early trading in new issues, so very few test
 bonds are months stale (26 trades at 3 to 12 months), which is exactly where the tool should matter most. It has no
-buy/sell flag, so the dealer markup the app shows is learned from simulated data only. The statement reader has been
+buy/sell flag, rating, state or sector, so the live app's real-data model gives a mid-market price without them; the
+dealer markup appears only in the app's simulated demo. The statement reader has been
 tested on one real statement. One practitioner is one opinion.
 
 ## 6. Real-world readiness

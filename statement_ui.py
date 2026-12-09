@@ -118,8 +118,12 @@ def render(pricer):
     # ------------------------------------------------------------------ per-CUSIP pricing
     st.markdown("#### Every bond in the issue, priced")
     sc1, sc2 = st.columns(2)
-    side = sc1.radio("Your side", ["Buying from a dealer", "Selling to a dealer"], horizontal=True, key="os_side")
-    trade_type = "S" if side.startswith("Buying") else "P"
+    if pricer.has_side:
+        side = sc1.radio("Your side", ["Buying from a dealer", "Selling to a dealer"], horizontal=True, key="os_side")
+        trade_type = "S" if side.startswith("Buying") else "P"
+    else:                             # the real trade file has no buy/sell flag: mid-market prices
+        sc1.caption("Mid-market prices: the real trade file has no buy/sell flag.")
+        trade_type = "D"
     par = sc2.select_slider("Trade size", [5000, 25000, 100000, 1000000], value=25000, key="os_par",
                             format_func=lambda v: f"${v:,}")
 

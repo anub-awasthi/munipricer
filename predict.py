@@ -41,6 +41,9 @@ class MuniPricer:
         self.widen_by_stale = self.meta.get("range_widen_by_staleness", {})
         self.bucket_latest = self.meta.get("bucket_spread_latest", {})
         self.synthetic = bool(self.meta.get("synthetic", True))
+        # a trade file with no buy/sell flag (every trade tagged D) gives a model that cannot tell the sides apart
+        gain = dict(zip(self.model.feature_name(), self.model.feature_importance("gain")))
+        self.has_side = gain.get("trade_type", 0) > 0
 
     # ------------------------------------------------------------------ reference
     REF_COLS = ["cusip", "state", "sector", "rating", "coupon", "maturity_date", "issue_size_mm", "callable",
