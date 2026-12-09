@@ -24,9 +24,19 @@ st.set_page_config(page_title="MuniPricer", page_icon="📈", layout="wide")
 HAS_REAL = "MUNIPRICER_MODELS" not in os.environ and os.path.exists(f"{REAL_DIR}/meta.json")
 
 
+def _stamp(model_dir):
+    """Changes whenever the pricing code or the model files change, so a redeploy never reuses a stale cached pricer."""
+    files = ["predict.py", "features.py"] + [f"{model_dir}/{f}" for f in ("meta.json", "lgb_yield.txt", "bond_reference.csv")]
+    return tuple(os.path.getmtime(f) if os.path.exists(f) else 0 for f in files)
+
+
 @st.cache_resource
-def load(model_dir):
+def _load(model_dir, stamp):
     return MuniPricer(model_dir)
+
+
+def load(model_dir):
+    return _load(model_dir, _stamp(model_dir))
 
 
 if not os.path.exists(f"{MODEL_DIR}/meta.json"):
@@ -139,7 +149,7 @@ def price_tab():
                                                             max_value=p.as_of.date())
 
         st.divider()
-        if p.has_side:
+        if getattr(p, "has_side", True):
             st.markdown("**Your side of the trade**")
             tt = st.radio("side", ["Buying from a dealer", "Selling to a dealer", "Dealer-to-dealer / neutral"], label_visibility="collapsed")
         else:

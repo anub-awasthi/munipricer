@@ -81,3 +81,22 @@ def test_real_model_is_the_default_and_demo_is_one_click_away(monkeypatch):
     at.radio(key="model_choice").set_value("Simulated market (demo)").run()
     assert not at.exception, [str(e) for e in at.exception]
     assert at.warning and "simulated" in at.warning[0].value
+
+
+def test_cached_pricer_is_rebuilt_when_the_code_or_model_changes(small_models, monkeypatch, tmp_path):
+    """A redeploy must not reuse a pricer cached by older code (it lacked attributes the new app reads)."""
+    monkeypatch.setenv("MUNIPRICER_MODELS", small_models)
+    monkeypatch.setenv("MUNIBOND_NO_NETWORK", "1")
+    monkeypatch.chdir(ROOT)
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=120).run()
+    assert not at.exception, [str(e) for e in at.exception]
+    import ast
+    tree = ast.parse(open(os.path.join(ROOT, "app.py")).read())
+    ns = {"os": os}
+    exec(compile(ast.Module([n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_stamp"], []),
+                 "app.py", "exec"), ns)
+    before = ns["_stamp"](small_models)
+    meta = os.path.join(small_models, "meta.json")
+    os.utime(meta, (os.path.getatime(meta), os.path.getmtime(meta) + 5))
+    assert ns["_stamp"](small_models) != before
