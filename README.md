@@ -175,10 +175,11 @@ Rolling backtest over four 30-day windows: MAE 0.71 ± 0.02, coverage 79.4% ± 0
 | `docs/statement/` | Statement reader docs: methodology, the 31 factors, trade data, price feeds |
 | `tests/` | pytest suite for both halves and the bridge, also run by GitHub Actions on every push |
 
-`models/` and `data/trades_synthetic.csv` are not in git. They are rebuilt by the two commands in the quick start.
+`models/` (simulated market) and `models_msrb/` (trained on real MSRB trades, Mar to Jun 2026) are in git so the
+deployed app loads at once. `data/trades_synthetic.csv` and the raw MSRB extract are not.
 
 ## Deploying the app
 
-Streamlit Community Cloud: point it at this repo and `app.py`. The app trains on synthetic data at first launch (about a
-minute), so no model files need to be committed. To use the Claude rewrite there, add `ANTHROPIC_API_KEY` under the
+Streamlit Community Cloud: point it at this repo and `app.py`. The app opens on the real-data model in
+`models_msrb/` and offers the simulated market as a demo; both are committed, so nothing trains at launch. To use the Claude rewrite there, add `ANTHROPIC_API_KEY` under the
 app's secrets.

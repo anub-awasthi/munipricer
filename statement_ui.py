@@ -42,6 +42,8 @@ def _analyze(key: str, name: str, data: bytes | None, text: str | None, use_news
 def render_comps(pricer, bond: dict, res: dict, key: str = "comps"):
     """Comparable bonds and how their category trades, with a comps-only price beside the model's."""
     as_of = pricer.as_of
+    if pricer.ref.empty:              # licensed per-bond table not unlocked in this copy
+        return
     comps = C.find_comps(pricer.ref, bond, as_of, n=12)
     if comps.empty:
         st.caption("No comparable bonds in the reference data.")
@@ -57,7 +59,11 @@ def render_comps(pricer, bond: dict, res: dict, key: str = "comps"):
     k3.metric("Comps traded in last 30 days", f"{cat['share_traded_30d']:.0%}")
     if "median_trades_per_year" in cat:
         k4.metric("Median trades a year", f"{cat['median_trades_per_year']:.0f}")
-    st.dataframe(C.comps_table(comps), hide_index=True, width="stretch", key=key)
+    tbl = C.comps_table(comps)
+    # a model trained on the MSRB trade file has no state, sector or rating: hide the three empty columns
+    tbl = tbl.drop(columns=[c for c in ("State", "Sector", "Rating") if c in tbl and tbl[c].nunique() <= 1
+                            and str(tbl[c].iloc[0]) in ("UNK", "NR", "General Obligation") and not pricer.synthetic])
+    st.dataframe(tbl, hide_index=True, width="stretch", key=key)
     st.caption("The 12 bonds closest to this one on sector, rating, years to maturity, coupon, state, call and "
                "insurance, with their last trade. The comps-only price adds the median comp spread to today's market "
                "benchmark; it is the check an analyst would do by hand, and a large gap from the model is a reason "
@@ -141,6 +147,11 @@ def render(pricer):
     if pricer.synthetic:
         st.caption("Model prices come from a model trained on simulated trades. They show how the pieces fit, "
                    "not what the market is paying.")
+    else:
+        st.caption("Model prices come from the model trained on real MSRB trades. That trade file has no rating, "
+                   "state or sector, so the model uses the statement's coupon, maturity and call date and prices "
+                   "every bond as if it had no trade history; the statement's credit factors are in the scorecard "
+                   "below, not in the price.")
 
     if priced:
         pick = st.selectbox("Look at one bond", list(priced))

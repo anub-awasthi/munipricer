@@ -15,14 +15,17 @@ import explain_llm
 from features import RATING_ORDER, STALE_LABELS
 from predict import MuniPricer
 
+REAL_DIR = "models_msrb"          # trained on real MSRB trades (train.py data/wrds_rtrs.csv --out models_msrb)
 MODEL_DIR = os.environ.get("MUNIPRICER_MODELS", "models")
 
 st.set_page_config(page_title="MuniPricer", page_icon="📈", layout="wide")
 
+HAS_REAL = "MUNIPRICER_MODELS" not in os.environ and os.path.exists(f"{REAL_DIR}/meta.json")
+
 
 @st.cache_resource
-def load():
-    return MuniPricer(MODEL_DIR)
+def load(model_dir):
+    return MuniPricer(model_dir)
 
 
 if not os.path.exists(f"{MODEL_DIR}/meta.json"):
@@ -42,13 +45,28 @@ if not os.path.exists(f"{MODEL_DIR}/meta.json"):
         s.update(label="Model ready", state="complete", expanded=False)
     st.rerun()
 
-p = load()
-meta = p.meta
-mt = meta["metrics"]
-
 st.title("MuniPricer")
 st.caption("A fair-price estimate for any municipal bond, even one that hasn't traded in months. "
            "Built by Anubhav Awasthi, Ibukun Agbaje and Eno Okon for AI Essentials, Booth Fall 2026.")
+REAL_LABEL, SIM_LABEL = "Real MSRB trades", "Simulated market (demo)"
+if HAS_REAL:
+    which = st.radio("Model", [REAL_LABEL, SIM_LABEL], horizontal=True, key="model_choice",
+                     help="The real model is trained on MSRB trade reports. The simulated one is a demo market that "
+                          "also has ratings, states and sectors, which the MSRB trade file does not carry.")
+    p = load(REAL_DIR if which == REAL_LABEL else MODEL_DIR)
+else:
+    p = load(MODEL_DIR)
+meta = p.meta
+mt = meta["metrics"]
+HAS_REF = not p.ref.empty
+# the MSRB trade file has no rating, state or sector, so a model trained on it has one category for each
+PLAIN_FIELDS = len(meta["categories"]["sector"]) <= 1
+
+if not p.synthetic:
+    st.success(f"This model is trained on **real MSRB trades**: {mt['n_fit'] + mt['n_valid'] + mt['n_test']:,} trades from "
+               f"{meta.get('t0', '')} to {meta['as_of']}, with the last {mt['n_test']:,} held out to test it. Prices are as of "
+               f"**{meta['as_of']}**, the last day in the data. The trade file has no rating, state or sector, so this "
+               "model prices from coupon, maturity, trade size and side, and trade history.", icon="✅")
 if p.synthetic:
     st.warning("This model is trained on **simulated** trade data. The numbers show how the tool works, not what the "
                "market is doing. Retrain on MSRB data (see README) before using any price here.", icon="⚠️")
@@ -61,10 +79,18 @@ def price_tab():
 
     # ----------------------------------------------------------------------------- inputs
     with left:
-        mode = st.radio("How do you want to describe the bond?", ["Look up a CUSIP", "Enter the details myself"], horizontal=True)
+        if HAS_REF:
+            mode = st.radio("How do you want to describe the bond?", ["Look up a CUSIP", "Enter the details myself"], horizontal=True)
+        else:
+            mode = "Enter the details myself"
+            st.caption("CUSIP lookup and comparable bonds are off: this model has no per-bond reference table. "
+                       "Describe the bond below instead.")
         bond = {}
         if mode == "Look up a CUSIP":
             example = p.ref["cusip"].iloc[0]
+            if not p.synthetic:       # show the case the tool is for: a bond that has gone quiet for a month or more
+                quiet = p.ref[(p.as_of - p.ref["last_trade_date"]).dt.days.between(30, 120)]
+                example = quiet["cusip"].iloc[0] if len(quiet) else example
             cusip = st.text_input("CUSIP", value=example, help="9-character bond ID. Try the example or paste your own.")
             row = p.lookup(cusip)
             if row is None:
@@ -72,12 +98,15 @@ def price_tab():
                            "if you know its last trade, add it there too.")
                 return
             bond = row.to_dict()
-            st.markdown(
-                f"**{bond['state']} · {bond['sector']} · {bond['rating']}**  \n"
-                f"{bond['coupon']:.2f}% coupon, matures {pd.Timestamp(bond['maturity_date']).date()}  \n"
-                f"Issue size ${bond['issue_size_mm']:.0f}M · "
-                f"{'callable' if bond['callable'] else 'non-callable'}"
-                f"{' · insured' if bond['insured'] else ''}{' · bank qualified' if bond['bank_qualified'] else ''}")
+            if PLAIN_FIELDS:
+                st.markdown(f"**{bond['coupon']:.2f}% coupon, matures {pd.Timestamp(bond['maturity_date']).date()}**")
+            else:
+                st.markdown(
+                    f"**{bond['state']} · {bond['sector']} · {bond['rating']}**  \n"
+                    f"{bond['coupon']:.2f}% coupon, matures {pd.Timestamp(bond['maturity_date']).date()}  \n"
+                    f"Issue size ${bond['issue_size_mm']:.0f}M · "
+                    f"{'callable' if bond['callable'] else 'non-callable'}"
+                    f"{' · insured' if bond['insured'] else ''}{' · bank qualified' if bond['bank_qualified'] else ''}")
             days = (p.as_of - pd.Timestamp(bond["last_trade_date"])).days
             st.info(f"Last traded **{pd.Timestamp(bond['last_trade_date']).date()}** ({days} days ago) at "
                     f"**{bond['last_price']:.2f}**, a {bond['last_yield']:.2f}% yield.")
@@ -86,14 +115,21 @@ def price_tab():
             bond["coupon"] = c1.number_input("Coupon (%)", 0.25, 10.0, 4.0, 0.25)
             bond["maturity_date"] = c2.date_input("Maturity date", value=p.as_of.date() + pd.Timedelta(days=365 * 10),
                                                   min_value=p.as_of.date() + pd.Timedelta(days=120))
-            bond["rating"] = c1.selectbox("Rating", RATING_ORDER, index=2)
-            bond["state"] = c2.selectbox("State", meta["categories"]["state"])
-            bond["sector"] = st.selectbox("Sector", meta["categories"]["sector"])
-            bond["issue_size_mm"] = st.number_input("Issue size ($M)", 1.0, 5000.0, 25.0, 5.0)
-            c3, c4, c5 = st.columns(3)
-            bond["callable"] = c3.checkbox("Callable", True)
-            bond["insured"] = c4.checkbox("Insured", False)
-            bond["bank_qualified"] = c5.checkbox("Bank qualified", False)
+            if PLAIN_FIELDS:
+                bond.update(rating="NR", state=meta["categories"]["state"][0], sector=meta["categories"]["sector"][0],
+                            issue_size_mm=20.0, callable=False, insured=False, bank_qualified=False)
+                st.caption("Rating, state, sector, size and call features are not asked for here because the MSRB "
+                           "trade file does not carry them, so this model never learned from them. The last trade "
+                           "below matters most.")
+            else:
+                bond["rating"] = c1.selectbox("Rating", RATING_ORDER, index=2)
+                bond["state"] = c2.selectbox("State", meta["categories"]["state"])
+                bond["sector"] = st.selectbox("Sector", meta["categories"]["sector"])
+                bond["issue_size_mm"] = st.number_input("Issue size ($M)", 1.0, 5000.0, 25.0, 5.0)
+                c3, c4, c5 = st.columns(3)
+                bond["callable"] = c3.checkbox("Callable", True)
+                bond["insured"] = c4.checkbox("Insured", False)
+                bond["bank_qualified"] = c5.checkbox("Bank qualified", False)
             with st.expander("Last known trade (optional, narrows the range a lot)"):
                 has = st.checkbox("I know the last trade")
                 if has:
@@ -156,9 +192,10 @@ def price_tab():
             st.caption("Price impact (points per 100) of each factor, relative to an average bond in the training data, "
                        "after the market benchmark. Positive pushes the price up, negative pushes it down.")
 
-    st.divider()
-    import statement_ui
-    statement_ui.render_comps(p, bond, res, key="price_comps")
+    if HAS_REF:
+        st.divider()
+        import statement_ui
+        statement_ui.render_comps(p, bond, res, key="price_comps")
 
 
 def about_tab():

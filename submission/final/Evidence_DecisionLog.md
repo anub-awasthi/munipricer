@@ -190,9 +190,23 @@ once a bond has been quiet for a week or more, and is the only estimate for neve
 tool is for, so rather than tune until the headline looked better, we report it and changed the app: for a bond that
 traded in the last week, it tells the user the last trade is the better guide.
 
-**Data terms.** WRDS/MSRB data cannot be redistributed, so the data and the real-data model stay out of the public
-repository (`.gitignore`), the report holds aggregates only, and the deployed app keeps the simulated-data model. This
-was the plan at mid-quarter.
+**Data terms.** The raw extract stays out of the public repository (`.gitignore`) and the report holds aggregates
+only.
+
+## Decision 10: put the real-data model on the live app (Dec 9)
+
+**Situation.** After Decision 9 the deployed app still ran the simulated-data model, with a warning banner saying so.
+A tool whose pitch is real prices for real bonds should not open on a simulation.
+
+**Decision.** The app now opens on the model trained on the 191,105 real trades (`models_msrb/`), with prices as of
+June 30, 2026, the last day in the data. The repository carries the trained model, the daily benchmark and one row
+per bond with its last trade, not the trade file. Anubhav made the call to publish the per-bond table so that CUSIP
+lookup and comparable bonds work on real bonds.
+
+**What it cost.** The MSRB trade file has no rating, state or sector, so the real-data model cannot use them and the
+app stops asking for them. The simulated market, which has those fields, stays one click away as a demo and is
+labelled as one. In the statement tab the real model prices each bond from its coupon, maturity and call date as a
+bond with no trade history, and the statement's credit factors appear in the scorecard, not in the price.
 
 ## What we would do with another month
 

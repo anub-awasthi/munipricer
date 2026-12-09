@@ -64,8 +64,9 @@ python train.py data/wrds_msrb.csv --out models_real --test-days 30 --val-days 2
 python evaluate_real.py data/wrds_msrb.csv     # model vs the last-trade lookup -> reports/real_evaluation.md
 ```
 
-Keep real data and real-data models out of git: MSRB data from WRDS cannot be redistributed. `.gitignore` already
-excludes `data/wrds_*.csv` and `models_real/`.
+The raw trade file stays out of git (`.gitignore` excludes `data/wrds_*.csv` and `data/raw/`). The model the live app
+uses is in `models_msrb/`: the trained trees, the daily benchmark, and one row per bond with its last trade. Rebuild
+it with `python train.py data/wrds_rtrs.csv --out models_msrb --test-days 30 --val-days 20`.
 
 ## What it is not
 

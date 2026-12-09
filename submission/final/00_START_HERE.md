@@ -32,7 +32,9 @@ statement, with all 34 bonds priced or refused with a reason.
 The price model was built on simulated trades and then retrained and tested on 191,105 real MSRB trades. On real
 data it beats the last-trade lookup only once a bond has gone a week or more without trading; for bonds that traded
 this week, the last trade is better, and the app says so. Evidence_Evaluation has both sets of numbers. The deployed
-app runs the simulated-data model, because MSRB data from WRDS cannot be redistributed.
+app opens on the model trained on the real trades, with prices as of June 30, 2026 (the last day in the data). The
+real trade file has no rating, state or sector, so a "Simulated market (demo)" switch at the top shows the version
+with those fields.
 
 ## Who did what
 
