@@ -1,0 +1,176 @@
+# MuniPricer decision log: from the mid-quarter update to the final version
+
+Anubhav Awasthi, Ibukun Agbaje and Eno Okon · BUS 43100 AI Essentials · Fall 2026
+
+This log picks up where the mid-quarter process evidence packet (Nov 4) ended. Each entry says what we faced, what
+we decided, why, and where to see it. Dated entries come from the Git history of the two code bases, so a reader can
+check them commit by commit. Items marked **[TEAM]** need a detail only we can supply before submission.
+
+Sources of evidence:
+
+- **Repository** `github.com/anub-awasthi/munipricer`. Commits up to Nov 4 are the market model (Anubhav). The branch
+  `combine-munibond` holds the merge.
+- **Ibukun's repository** `muni-bond-tool` (7 commits, Oct 28 to Dec 6), now inside the merged repo as `munibond/`.
+  Its `docs/statement/CONTEXT.md` records each bug the team hit and the symptom that comes back if the fix is undone.
+- **Practitioner notes** from our conversation with Justin, a municipal bond market practitioner.
+- **Claude conversations**: "AI essentials class" (scoping, v1), "MuniPricer build-out" (v2), Ibukun's Claude Code
+  sessions (co-author lines on every commit), and the final merge session.
+
+## Where we were at mid-quarter (Nov 4)
+
+One tool: a LightGBM model that prices a bond from trade history, with an 80% range and a SHAP-based explanation,
+trained on simulated trades. Our week 7 to 9 plan promised three things: real MSRB data, a practitioner review, and
+fixes driven by both. What follows is how each turned out, including the part that did not.
+
+## Decision 1: build a second, independent version rather than one tool by committee (late Oct to Nov)
+
+**Situation.** The team saw the product two ways. Anubhav saw a market model: price a bond from how similar bonds
+trade. Ibukun saw a document problem: everything known about a muni at issue is in its official statement, a PDF of
+several hundred pages, and nobody reads it. Our week 3 scoping had dropped "read the offering documents" with the
+issuance half, because PDFs are unstructured.
+
+**Decision.** Build both in parallel and merge at the end, as the class encouraged. Ibukun started from a spreadsheet
+the team had made (`O_Hare_2018_OS_Predictive_Data_Points.xlsx`: 31 data points in an official statement that might
+predict price and trading volume, each with a hypothesis about which way it cuts) and built a reader for the real
+462-page Chicago O'Hare 2018 statement.
+
+**Why.** The two views answer different questions, and neither could be tested by arguing about it. Building both
+meant we could compare real outputs.
+
+**Evidence.** `munibond` first commit Oct 28; `framework.json` is the spreadsheet in machine-readable form.
+
+## Decision 2: test the bond math against the issuer's own printed prices (Oct 28 to Nov 28)
+
+**Situation.** A pricing tool that gets bond arithmetic wrong is wrong everywhere, and code written with an AI
+assistant reads as confidently when it is wrong as when it is right (we learned that with the backwards buy/sell
+labels before mid-quarter).
+
+**Decision.** Use the 34 prices and yields printed on the O'Hare cover as test vectors. A misread coupon, price, yield
+or call flag fails a test immediately.
+
+**What it caught.** Three bugs, each found because an output was visibly wrong, not because a test anticipated it:
+
+1. *Callable bonds collapsed onto one yield.* Treating a premium callable bond as if it ends at the call date put the
+   2030 and 2053 maturities at the same 3.627% against printed yields of 3.47% and 4.20%, and showed a meaningless 99%
+   probability of profit across sixteen bonds. Fix: project to final maturity and price **to worst** at every step.
+2. *A double dagger is not two daggers.* `†` means priced to call and `††` means insured; testing `"†" in marks`
+   mislabelled the BAM- and AGM-insured bonds. Fix: match whole marker runs and read each symbol's meaning from the
+   page's own footnote legend.
+3. *Twenty-two years of interest in one coupon* (fixed Nov 28). The first coupon accrued from the dated date however
+   long ago that was, so a 2018 bond priced for 2040 paid 22 years of interest at once. Fix: accrue from the current
+   period.
+
+**Result.** All 34 printed prices reproduce to within 0.003 points (re-run on Dec 9 by `evaluate_statement.py`).
+
+## Decision 3: real trade data, used for what it can support (Nov 2)
+
+**Situation.** Eno led data sourcing and collection. The team obtained a 582,025-trade MSRB RTRS extract covering
+Oct 2025 to Jun 2026 **[TEAM: confirm it came through WRDS, and when]**. On inspection it was almost entirely
+new-issue trading: 0 of 582,025 trades were more than a year after issue. It also has no buy/sell flag and no coupon.
+
+**Decision.** Calibrate only what the sample can identify, and say what it cannot. It measured the odd-lot share
+(52.1% of trades but 2.5% of par), trade size by issue size, and the new-issue seasoning curve (42% of a new issue's
+first 90 days of trading happens before settlement). It could not calibrate steady-state trading, so those parameters
+stay labelled as assumptions. A size-to-frequency slope was fitted but not applied by default, because par traded is a
+biased stand-in for par outstanding.
+
+**Why.** Fitting a parameter the data cannot support produces a confident wrong number. The tool's output now says,
+for every figure, whether it is measured, calibrated, assumed or judgement (`docs/statement/CONTEXT.md` section 5).
+
+**What did not happen.** The market model was **not** retrained on this extract by the final deadline. Its accuracy
+figures are still from simulated trades. The loader now reads the extract's format (Dec 9, see Decision 7), so
+retraining is a single command once the file is in the repo's `data/raw/` folder. **[TEAM: if you retrain before
+submitting, replace this paragraph with the numbers from `reports/evaluation.md`.]**
+
+## Decision 4: do not scrape EMMA, and never invent a price (Nov 28)
+
+**Situation.** The buy signal needs a last traded price. The MSRB publishes every trade on EMMA, but refuses
+programmatic access: we tested it, and even a request for `robots.txt` returns 403.
+
+**Decision.** No scraper. Prices come from data we hold (a folder of trade extracts indexed into a price library:
+41,951 CUSIPs, built in about 35 seconds, then 0.2 seconds a lookup) or a subscription feed through a command hook.
+Where there is no price, the tool says so and links to the CUSIP's EMMA page for a manual check.
+
+**Why.** Scraping against a site's stated terms is a legal and ethical risk for a tool meant for public use, and a
+made-up price is worse than no price in a valuation tool. This became a rule for the merged tool: *unavailable is a
+valid output*.
+
+## Decision 5: news is a bounded signal with explicit rules (Nov 28)
+
+**Situation.** Each run searches news about the issuer and scores headlines against a keyword lexicon. In a live run,
+three of eight scored headlines were about air-traffic-control "upgrades" and flipped the signal positive. Another
+headline, "Chicago sees progress in cutting projected 2027 deficit", is good news that contains the word "deficit".
+
+**Decision.** Rating words only count near a credit word; a problem word inside a headline about the problem being
+solved reads the other way; and the news effect is capped at ±35 bp so it can tilt the model but never dominate it.
+We kept an auditable lexicon rather than an LLM classifier because every score has to be explainable to the user.
+
+## Decision 6: the practitioner review **[TEAM: date]**
+
+**Situation.** Our mid-quarter weak point was secondhand grounding. We demoed the statement workflow (upload an
+official statement, run the analysis, get a report) to Justin, a municipal bond market practitioner.
+
+**What he said.** He called the gap identification "100% correct": EMMA 2.0 has been in development for years and
+still lacks this. He said the tool replicates work institutional analysts at firms like Nuveen and Northern Trust do
+by hand every day, and saw two markets: retail investors who want an accessible entry, and buy-side analysts who need
+faster credit analysis. On distribution, he saw a research layer (this tool) in front of EMMA and an alternative
+trading system such as SQX. His one product recommendation: **add comparable bonds**, 10 or more bonds with similar
+characteristics and their recent trading, because munis are highly varied but comparable within categories, and that
+is how analysts already think.
+
+**Decision.** Build the comps feature before the final (Decision 8). Record the distribution and market observations
+in the real-world readiness section rather than build for them now.
+
+## Decision 7: merge the two versions, and how (Dec 9)
+
+**Options considered.**
+
+1. Keep Anubhav's tool and drop the statement reader. Simplest, but throws away the only part tested against real
+   documents and real trades, and the part Justin responded to.
+2. Keep Ibukun's tool and drop the market model. Loses the calibrated range and the learned pricing from trade
+   history, which is what a holder of an old bond needs.
+3. **Join them so each fills the other's gap (chosen).**
+
+**Why option 3.** The market model's biggest known gap (handoff v2, Nov 4) was reference data: MSRB trade files carry
+no rating, issue size, call, insurance or bank-qualified field, so the loader defaulted them. The statement reader
+extracts exactly those fields, with the page each came from. In the other direction, the statement reader values a
+bond as of its statement date; the market model prices it today from trading.
+
+**What was taken from each.**
+
+| From Anubhav's market model | From Ibukun's statement reader |
+|---|---|
+| Spread-over-benchmark LightGBM, quantile range, per-staleness conformal calibration | 31-indicator scorecard with page citations and quoted evidence |
+| SHAP explanations with a number-preserving optional Claude rewrite | Bond math verified on 34 printed prices; price to worst for callables |
+| Streamlit app, already deployed, as the single front end | "Never invent a number" and "every figure carries its source" rules |
+| WRDS loader, evaluation harness (backtest, ablations) | RTRS trade-extract reading, price library, `munibond` CLI and local interface |
+
+**What changed in the joining.** `statement.py` maps each CUSIP on the cover to the market model's inputs and records
+the source of each; callable bonds are priced to worst with the statement reader's bond math (the market model's own
+conversion ignores calls); the app gained a *Read an official statement* tab with the real O'Hare analysis as its
+default. Two rules came across from the statement reader and caught real problems in the merged output:
+
+- The first run priced the O'Hare taxable 2018C series with a tax-exempt model. Taxable munis sit on a different
+  curve, so those bonds now get "taxable: outside the market model" instead of a number.
+- Seven O'Hare maturities have already redeemed. They are listed as matured, not priced.
+
+The loader (`load_msrb.py`) now reads RTRS extracts directly: tagged headers, `.xlsx`, Excel date serials, a missing
+trade side (loaded as inter-dealer) and a missing coupon (implied from price and yield). Every filled value is counted
+in the load report, because a filled value looks the same as a reported one once it is in a table.
+
+## Decision 8: comparable bonds (Dec 9)
+
+**Built from Justin's recommendation.** For any bond, the app lists the 12 most similar bonds (same sector; nearest on
+rating, maturity, coupon, state, call and insurance), their last trade, how long ago, their spread, and how often they
+trade. It summarises the category (median spread, share that traded in the last 30 days, median trades a year) and
+shows a comps-only price, the median comp spread over today's benchmark, beside the model's price.
+
+**Why transparent rather than learned.** The model already uses "similar bonds" as one feature. Showing the comps
+themselves lets a user check the model the way an analyst would, and a large gap between the comps price and the model
+is a reason to look closer.
+
+## What we would do with another month
+
+1. Retrain the market model on the real extract, then on seasoned trades (bonds more than a year past issue).
+2. Bank-qualified status and sector-specific indicator sets: five of the 31 indicators are airport-specific.
+3. Go back to Justin with the comps feature and take up his offer of beta testers.

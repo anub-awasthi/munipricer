@@ -1,0 +1,40 @@
+# 00 START HERE: MuniPricer final project
+
+Anubhav Awasthi, Ibukun Agbaje and Eno Okon · BUS 43100 AI Essentials · Fall 2026
+
+MuniPricer gives a fair price for a municipal bond that has not traded recently, with an 80% range and a plain-English
+reason. Upload the bond's official statement and it also reads the issuer's disclosure: every bond in the deal priced,
+a 31-factor credit scorecard citing the page behind each finding, and the comparable bonds an analyst would check.
+
+## Read in this order
+
+| # | File | What it is | Time |
+|---|---|---|---|
+| 1 | **Video_Walkthrough** | 6-minute walkthrough of the product and the code, all three of us on camera | 6 min |
+| 2 | **Summary_ProjectSummary** | The 3 to 5 page summary: problem, approach, AI limits, evaluation, readiness | 10 min |
+| 3 | **Guide_HowToUse** | How to use the live app in two minutes, and how to run it yourself | 3 min |
+| 4 | **Evidence_DecisionLog** | How the project changed after the mid-quarter update, and why | 8 min |
+| 5 | **Evidence_Evaluation** | Every accuracy claim, the command that reproduces it, and the failures | 5 min |
+| 6 | Evidence_MidQuarterPacket | The mid-quarter evidence packet, for the earlier history | optional |
+
+## Try it
+
+- **Live app:** https://munipricer.streamlit.app **[TEAM: redeploy from the merged branch before submitting]**
+- **Code:** https://github.com/anub-awasthi/munipricer (338 automated tests, run on every push)
+
+Two minutes: open the app, press Enter on the example CUSIP, and switch between buying and selling. Scroll to
+*Comparable bonds*. Then open *Read an official statement*: it opens on the real 462-page Chicago O'Hare 2018
+statement, with all 34 bonds priced or refused with a reason.
+
+## One thing to know before you look
+
+The price model is trained on simulated trades. The app says so on every page. The statement reader, the bond math
+and the trading-volume model are tested on real documents and 582,025 real MSRB trades. The decision log explains why,
+and what retraining on real prices takes.
+
+## Who did what
+
+- **Anubhav Awasthi**: market model (pricing, range, explanations), Streamlit app, evaluation harness.
+- **Ibukun Agbaje**: statement reader (31-indicator extraction, bond math, volume model, news, price library).
+- **Eno Okon**: data sourcing and all data collection.
+- **[TEAM: who led the practitioner conversation and the merge, and anything else to credit]**
