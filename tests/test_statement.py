@@ -110,3 +110,13 @@ def test_saved_analysis_round_trips(result, tmp_path):
     assert again.summary.issuer == result.summary.issuer
     assert [m.cusip for m in again.maturities] == [m.cusip for m in result.maturities]
     assert S.bonds_from_statement(again, AS_OF)[0].bond == S.bonds_from_statement(result, AS_OF)[0].bond
+
+
+def test_bond_math_reproduces_every_printed_ohare_price():
+    """The 34 prices printed on the O'Hare 2018 cover, re-derived from their yields."""
+    import json
+
+    import evaluate_statement as E
+    a = json.load(open(E.OHARE, encoding="utf-8"))
+    rows = E.bond_math_check(a)
+    assert len(rows) == 34 and max(abs(r[6]) for r in rows) <= 0.003
