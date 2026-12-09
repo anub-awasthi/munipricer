@@ -7,4 +7,4 @@ select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E501", "B008", "B905"]  # B905: munibond targets Python 3.9, where zip(strict=) does not exist
 
 [lint.isort]
-known-first-party = ["munibond", "features", "predict", "statement", "statement_ui", "load_msrb"]
+known-first-party = ["comps", "munibond", "features", "predict", "statement", "statement_ui", "load_msrb"]

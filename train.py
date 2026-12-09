@@ -233,6 +233,9 @@ def save(f: Fitted, df: pd.DataFrame, split: Split, metrics: dict, out_dir="mode
                 [0, 3, 7, 12, 20, 40], labels=False)
     ref["bucket_spread_30d"] = [bt.get(f"{a}-{b}", np.nan) for a, b in zip(rb, mb)]
     meta["bucket_spread_latest"] = bt
+    # recent activity per bond, for the comparable-bonds view (comps.py)
+    from comps import activity_from_trades
+    ref = ref.merge(activity_from_trades(df, df["trade_date"].max()), on="cusip", how="left")
     json.dump(meta, open(f"{out_dir}/meta.json", "w"), indent=2)
     ref.to_csv(f"{out_dir}/bond_reference.csv", index=False)
 

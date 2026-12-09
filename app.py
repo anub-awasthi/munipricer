@@ -152,6 +152,10 @@ def price_tab():
             st.caption("Price impact (points per 100) of each factor, relative to an average bond in the training data, "
                        "after the market benchmark. Positive pushes the price up, negative pushes it down.")
 
+    st.divider()
+    import statement_ui
+    statement_ui.render_comps(p, bond, res, key="price_comps")
+
 
 def about_tab():
     # ----------------------------------------------------------------------------- about

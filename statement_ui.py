@@ -18,6 +18,7 @@ import tempfile
 import pandas as pd
 import streamlit as st
 
+import comps as C
 import statement as S
 
 SAMPLE = os.path.join(os.path.dirname(__file__), "tests", "munibond", "fixtures", "sample_cover.txt")
@@ -36,6 +37,31 @@ def _analyze(key: str, name: str, data: bytes | None, text: str | None, use_news
         return S.analyze_statement(path, use_news=use_news, as_of=as_of)
     finally:
         os.unlink(path)
+
+
+def render_comps(pricer, bond: dict, res: dict, key: str = "comps"):
+    """Comparable bonds and how their category trades, with a comps-only price beside the model's."""
+    as_of = pricer.as_of
+    comps = C.find_comps(pricer.ref, bond, as_of, n=12)
+    if comps.empty:
+        st.caption("No comparable bonds in the reference data.")
+        return
+    cat = C.category_summary(comps)
+    cp = C.comps_price(comps, bond, res["benchmark"], as_of)
+    st.markdown("#### Comparable bonds")
+    k1, k2, k3, k4 = st.columns(4)
+    if cp:
+        k1.metric("Price from comps alone", f"{cp['price']:.2f}",
+                  f"{cp['price'] - res['price']:+.2f} vs model", delta_color="off")
+    k2.metric("Median comp spread", f"{cat['median_spread_bps']:+.0f} bps")
+    k3.metric("Comps traded in last 30 days", f"{cat['share_traded_30d']:.0%}")
+    if "median_trades_per_year" in cat:
+        k4.metric("Median trades a year", f"{cat['median_trades_per_year']:.0f}")
+    st.dataframe(C.comps_table(comps), hide_index=True, width="stretch", key=key)
+    st.caption("The 12 bonds closest to this one on sector, rating, years to maturity, coupon, state, call and "
+               "insurance, with their last trade. The comps-only price adds the median comp spread to today's market "
+               "benchmark; it is the check an analyst would do by hand, and a large gap from the model is a reason "
+               "to look closer. Comp trades mix buys, sells and dealer trades, so compare it with the dealer-to-dealer price.")
 
 
 @st.cache_resource(show_spinner=False)
@@ -131,6 +157,7 @@ def render(pricer):
                                        for k, v in sb.sources.items()]), hide_index=True, width="stretch")
             if sb.defaulted:
                 st.caption("Defaulted, not read from the statement: " + ", ".join(sb.defaulted))
+        render_comps(pricer, res["bond"], res, key="os_comps")
 
     # ------------------------------------------------------------------ scorecard
     st.markdown("#### What the statement says, factor by factor")

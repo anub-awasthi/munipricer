@@ -31,11 +31,11 @@ def test_app_renders_lookup_and_manual(small_models, monkeypatch):
     at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=120).run()
     assert not at.exception, [str(e) for e in at.exception]
     price = at.tabs[0]
-    assert len(price.metric) == 3 and float(price.metric[0].value) > 50
+    assert len(price.metric) >= 3 and float(price.metric[0].value) > 50
+    assert any(m.label == "Price from comps alone" for m in price.metric)   # comparable-bonds view
     price.radio[0].set_value("Enter the details myself").run()
     assert not at.exception, [str(e) for e in at.exception]
     price = at.tabs[0]
-    assert len(price.metric) == 3
     # selling to a dealer must price below buying from one
     buy = float(price.metric[0].value)
     price.radio[1].set_value("Selling to a dealer").run()
@@ -51,7 +51,7 @@ def test_statement_tab_prices_every_live_cusip(small_models, monkeypatch):
     at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=120).run()
     assert not at.exception, [str(e) for e in at.exception]
     tab = at.tabs[1]
-    assert len(tab.metric) == 2                       # the two composite verdicts
+    assert [m.label for m in tab.metric][:2] == ["Credit and structure, for price", "For trading activity"]
     table = tab.dataframe[0].value                    # default: the real O'Hare 2018 statement, 34 CUSIPs
     assert len(table) == 34
     live = table[table["Model price"].notna()]
