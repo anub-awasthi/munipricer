@@ -62,3 +62,21 @@ def test_statement_tab_prices_every_live_cusip(small_models, monkeypatch):
     assert not at.exception, [str(e) for e in at.exception]
     table = at.tabs[1].dataframe[0].value
     assert len(table) == 7 and table["Model price"].notna().any()
+
+
+def test_real_model_is_the_default_and_demo_is_one_click_away(monkeypatch):
+    """With models_msrb/ in the repo the app opens on the real-data model; the simulated demo stays available."""
+    if not os.path.exists(os.path.join(ROOT, "models_msrb", "meta.json")):
+        pytest.skip("no real-data model in this checkout")
+    monkeypatch.delenv("MUNIPRICER_MODELS", raising=False)
+    monkeypatch.setenv("MUNIBOND_NO_NETWORK", "1")
+    monkeypatch.chdir(ROOT)
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=180).run()
+    assert not at.exception, [str(e) for e in at.exception]
+    assert at.success and "real MSRB trades" in at.success[0].value and not at.warning
+    assert 50 < float(at.tabs[0].metric[0].value) < 150
+    assert at.tabs[1].dataframe[0].value["Model price"].between(50, 150).sum() > 20
+    at.radio(key="model_choice").set_value("Simulated market (demo)").run()
+    assert not at.exception, [str(e) for e in at.exception]
+    assert at.warning and "simulated" in at.warning[0].value

@@ -1,0 +1,129 @@
+{
+  "features": [
+    "coupon",
+    "years_to_maturity",
+    "rating_num",
+    "log_issue_size",
+    "callable",
+    "bank_qualified",
+    "insured",
+    "log_par",
+    "last_spread_same_cusip",
+    "last_yield_vs_bench_now",
+    "days_since_last_trade",
+    "bucket_spread_30d",
+    "market_momentum_7d",
+    "state",
+    "sector",
+    "trade_type"
+  ],
+  "cat_cols": [
+    "state",
+    "sector",
+    "trade_type"
+  ],
+  "categories": {
+    "state": [
+      "UNK"
+    ],
+    "sector": [
+      "General Obligation"
+    ],
+    "trade_type": [
+      "D",
+      "P",
+      "S"
+    ]
+  },
+  "num_medians": {
+    "coupon": 4.625,
+    "years_to_maturity": 16.859685147159478,
+    "rating_num": 13.0,
+    "log_issue_size": 3.044522437723423,
+    "callable": 0.0,
+    "bank_qualified": 0.0,
+    "insured": 0.0,
+    "log_par": 10.819778284410283,
+    "last_spread_same_cusip": 0.2081713363311426,
+    "last_yield_vs_bench_now": 0.20995871877361627,
+    "days_since_last_trade": 0.0,
+    "bucket_spread_30d": 0.026766180535105464,
+    "market_momentum_7d": 0.0
+  },
+  "range_widen": 0.011219655858846826,
+  "range_widen_by_staleness": {
+    "<1 wk": 0.009982426110721723,
+    "1-4 wk": 0.03691821613187329,
+    "1-3 mo": -0.006921570297009547,
+    "3-12 mo": 0.011219655858846826,
+    "never traded": -0.00024859031045037166
+  },
+  "target": "spread",
+  "t0": "2026-03-02",
+  "bench_latest": 3.7195765738498787,
+  "market_momentum_latest": -0.022614404647344877,
+  "as_of": "2026-06-30",
+  "data_path": "data/wrds_rtrs.csv",
+  "synthetic": false,
+  "metrics": {
+    "baseline_mae_price": 1.419,
+    "lgb_mae_price": 0.909,
+    "range_coverage": 0.794,
+    "range_width_price": 2.798,
+    "n_fit": 80618,
+    "n_valid": 38840,
+    "n_test": 71647,
+    "by_staleness": {
+      "1-3 mo": {
+        "mae": 0.897,
+        "coverage": 0.806,
+        "n": 1178
+      },
+      "1-4 wk": {
+        "mae": 0.795,
+        "coverage": 0.866,
+        "n": 5813
+      },
+      "3-12 mo": {
+        "mae": 0.823,
+        "coverage": 0.577,
+        "n": 26
+      },
+      "<1 wk": {
+        "mae": 0.817,
+        "coverage": 0.789,
+        "n": 59300
+      },
+      "never traded": {
+        "mae": 2.055,
+        "coverage": 0.759,
+        "n": 5330
+      }
+    }
+  },
+  "importance": {
+    "last_yield_vs_bench_now": 0.7495,
+    "last_spread_same_cusip": 0.1331,
+    "years_to_maturity": 0.085,
+    "bucket_spread_30d": 0.0152,
+    "coupon": 0.0087,
+    "days_since_last_trade": 0.0034,
+    "market_momentum_7d": 0.0033,
+    "log_par": 0.0017,
+    "insured": 0.0,
+    "bank_qualified": 0.0,
+    "callable": 0.0,
+    "log_issue_size": 0.0,
+    "rating_num": 0.0,
+    "state": 0.0,
+    "sector": 0.0,
+    "trade_type": 0.0
+  },
+  "bucket_spread_latest": {
+    "4-0": -0.9968910387018833,
+    "4-1": -0.7833961254709103,
+    "4-2": -0.38736270862219085,
+    "4-3": 0.09921583458513121,
+    "4-4": 0.7040045814687167
+  }
+}

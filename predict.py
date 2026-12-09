@@ -30,9 +30,8 @@ class MuniPricer:
         self.q10 = lgb.Booster(model_file=f"{model_dir}/lgb_q10.txt")
         self.q90 = lgb.Booster(model_file=f"{model_dir}/lgb_q90.txt")
         self.meta = json.load(open(f"{model_dir}/meta.json"))
-        self.ref = pd.read_csv(f"{model_dir}/bond_reference.csv", parse_dates=["maturity_date", "last_trade_date"],
-                               dtype={"cusip": str})
-        self.ref["cusip"] = self.ref["cusip"].str.upper()
+        self.ref = self._load_reference(model_dir)
+        self.ref["cusip"] = self.ref["cusip"].astype(str).str.upper()
         bpath = f"{model_dir}/benchmark.csv"
         self.bench_hist = (pd.read_csv(bpath, parse_dates=["date"]).set_index("date")["bench"]
                            if os.path.exists(bpath) else pd.Series(dtype=float))
@@ -42,6 +41,23 @@ class MuniPricer:
         self.widen_by_stale = self.meta.get("range_widen_by_staleness", {})
         self.bucket_latest = self.meta.get("bucket_spread_latest", {})
         self.synthetic = bool(self.meta.get("synthetic", True))
+
+    # ------------------------------------------------------------------ reference
+    REF_COLS = ["cusip", "state", "sector", "rating", "coupon", "maturity_date", "issue_size_mm", "callable",
+                "bank_qualified", "insured", "last_trade_date", "last_price", "last_yield", "last_spread",
+                "bucket_spread_30d", "n_trades_90d", "n_trades_365d"]
+
+    @classmethod
+    def _load_reference(cls, model_dir: str) -> pd.DataFrame:
+        """Per-bond reference table. Without it the model still prices bonds described by hand,
+        and CUSIP lookup and comps are switched off."""
+        plain = f"{model_dir}/bond_reference.csv"
+        if os.path.exists(plain):
+            return pd.read_csv(plain, parse_dates=["maturity_date", "last_trade_date"], dtype={"cusip": str})
+        ref = pd.DataFrame(columns=cls.REF_COLS)
+        for c in ("maturity_date", "last_trade_date"):
+            ref[c] = pd.to_datetime(ref[c])
+        return ref
 
     # ------------------------------------------------------------------ helpers
     def lookup(self, cusip: str):

@@ -5,7 +5,7 @@ Evaluate the market model on real MSRB trades against the last-trade lookup a ho
   python evaluate_real.py data/wrds_rtrs.csv          # -> reports/real_evaluation.md
 
 The report holds aggregates only. WRDS/MSRB terms do not allow the trades themselves to be redistributed, so no
-CUSIP-level rows are written and the data and real-data models stay out of git (see .gitignore).
+CUSIP-level rows are written here and the raw extract stays out of git (see .gitignore).
 
 Errors are compared in yield (basis points) and in price-equivalent points: both the prediction and the actual
 yield are converted to price with the same bond math, so the coupon (implied from price and yield when the
