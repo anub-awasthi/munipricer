@@ -11,9 +11,9 @@ Use this when you hold a bond and want to know what it is worth today.
 1. **Describe the bond.** Either type its CUSIP (the 9-character ID on your statement) or choose *Enter the details
    myself* and fill in coupon, maturity, rating, state and sector. If you know the bond's last trade, add it: the range
    gets much narrower.
-2. **Say which side you are on.** *Buying from a dealer* or *Selling to a dealer*. Dealers mark up when they sell to
-   you and mark down when they buy from you, so the two prices differ. Pick your trade size too; small trades carry
-   bigger markups.
+2. **Pick your trade size.** The app opens on the model trained on real MSRB trades. That file has no buy/sell flag,
+   so the price is mid-market. To see the dealer markup feature, choose *Simulated market (demo)* at the top and pick
+   *Buying from a dealer* or *Selling to a dealer*: dealers mark up when they sell to you and mark down when they buy.
 3. **Read the result.**
    - *Price (per 100)*: the estimated price for every $100 of face value.
    - *80% range*: the real price should fall inside this range four times out of five. A wide range means the model is

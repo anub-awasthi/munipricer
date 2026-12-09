@@ -23,7 +23,7 @@ a 31-factor credit scorecard citing the page behind each finding, and the compar
 - **Live app:** https://munipricer.streamlit.app
 - **Code:** https://github.com/anub-awasthi/munipricer (340 automated tests, run on every push)
 
-Two minutes: open the app, press Enter on the example CUSIP, and switch between buying and selling. Scroll to
+Two minutes: open the app, press Enter on the example CUSIP, and read the price, range and reason. Scroll to
 *Comparable bonds*. Then open *Read an official statement*: it opens on the real 462-page Chicago O'Hare 2018
 statement, with all 34 bonds priced or refused with a reason.
 
