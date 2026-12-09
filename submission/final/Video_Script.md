@@ -1,8 +1,8 @@
-# Video walkthrough: outline and speaking notes (target 5:30, hard limit 6:00)
+# Video walkthrough: outline and speaking notes (target 5:45, hard limit 6:00)
 
 Three presenters, all on camera the whole time (a webcam box in the corner while the screen is shared is enough). The
 rubric marks down scripted delivery, so treat the lines below as talking points: say them in your own words. At a
-relaxed pace, about 140 words a minute, the spoken text below runs about 5:20.
+relaxed pace, about 140 words a minute, the spoken text below runs about 5:40. Trim before you add.
 
 **Before recording:** deploy the merged branch to Streamlit, open the app in one tab and the GitHub repo in another,
 zoom the browser to 125%, and close notifications. Rehearse once with a timer.
@@ -14,8 +14,8 @@ zoom the browser to 125%, and close notifications. Rehearse once with a timer.
 | 1:50 to 2:50 | Ibukun | *Read an official statement* tab |
 | 2:50 to 3:50 | Ibukun | Code: `munibond/`, `statement.py` |
 | 3:50 to 4:20 | Anu | Code: `features.py`, `predict.py` |
-| 4:20 to 5:20 | Eno | Evaluation report, decision log, practitioner notes |
-| 5:20 to 5:30 | All | Close |
+| 4:20 to 5:35 | Eno | `reports/real_evaluation.md`, decision log, practitioner notes |
+| 5:35 to 5:45 | All | Close |
 
 ---
 
@@ -76,24 +76,27 @@ zoom the browser to 125%, and close notifications. Rehearse once with a timer.
   drifted as rates moved, because tree models can't extrapolate. Switching the target cut the error by about a fifth,
   and the ablation table keeps both versions side by side."
 
-## 4:20 to 5:20 · Data, evaluation and what's next (Eno)
+## 4:20 to 5:35 · Data, evaluation and what's next (Eno)
 
-*`reports/evaluation.md` staleness table, then the decision log.*
+*`reports/real_evaluation.md` staleness table, then the decision log.*
 
 - "I sourced our data. The real extract is 582,000 MSRB trades. It told us things we'd only assumed: half of all
   trades are odd lots, but they're two and a half percent of the money."
-- "Against what a holder does today, the last-trade lookup, the model roughly halves the error at every staleness
-  level, and the range covers 79% when we aim for 80. Those numbers are on simulated trades, and we say so in the app.
-  Retraining on the real extract is our first next step."
+- "Then we retrained on 191,000 real trades, and it humbled us. For a bond that traded this week, just using the
+  last trade beats our model, 6.7 basis points to 7.1. Our model wins once a bond has gone quiet for a week or more,
+  which is the case we built it for, and the 80% range still covers 79% on real data."
+- "Real data also found a bug the simulator never could: the model couldn't see a bond's last yield against today's
+  market. Fixing that cut the error from 9.3 to 8.7 basis points. And the app now tells you when the last trade is
+  the better guide."
 - "We showed the tool to Justin, who works in the muni market. He said our gap was 100% right, that analysts at firms
   like Nuveen do this by hand every day, and asked for comparable bonds, which we built."
 
-## 5:20 to 5:30 · Close (all, on camera)
+## 5:35 to 5:45 · Close (all, on camera)
 
 - Anu: "A price, a range, and a reason, for the bonds nobody else is pricing."
 - "Thanks for watching."
 
 ---
 
-**[TEAM]** If you retrain on real trades before recording, replace Eno's second point with the real numbers. If the
-practitioner's name should not appear, say "a muni market practitioner".
+**[TEAM]** If the practitioner's name should not appear, say "a muni market practitioner". Eno's segment is now about
+75 seconds; trim the odd-lot line if you run long.

@@ -132,6 +132,10 @@ def price_tab():
             delta = res["price"] - bond["last_price"]
             st.markdown(f"That is **{abs(delta):.2f} points {'above' if delta > 0 else 'below'}** the last trade. "
                         f"{'Rates or spreads have moved since then.' if abs(delta) > 1 else 'Not much has changed since then.'}")
+            if days < 7:
+                st.caption("This bond traded in the last week. On real MSRB trades, the last trade was a slightly better "
+                           "guide than the model for bonds this fresh (6.7 vs 7.1 bp of yield error); the model earns its "
+                           "keep on bonds that have not traded for weeks or months. See reports/real_evaluation.md.")
 
         st.subheader("What drove this number")
         text = p.explain(res, bond)

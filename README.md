@@ -75,8 +75,8 @@ This is the critical path. Nothing in the accuracy numbers means anything until 
 4. Retrain and evaluate:
 
    ```bash
-   python train.py data/wrds_msrb.csv
-   python evaluate.py data/wrds_msrb.csv
+   python train.py data/wrds_msrb.csv --out models_real
+   python evaluate_real.py data/wrds_msrb.csv     # against the last-trade lookup -> reports/real_evaluation.md
    python export_demo.py
    ```
 
@@ -118,6 +118,21 @@ from price and yield, and the load report counts both so nobody mistakes a fille
 - **Explanations.** LightGBM's built-in SHAP contributions give each feature's push on spread, converted to a price
   impact using the bond's duration and turned into template sentences. The optional Claude rewrite (`explain_llm.py`)
   only changes wording and is checked to keep every number.
+
+## Results on real MSRB trades
+
+191,105 trades from a 582,025-row RTRS extract (Mar to Jun 2026), last 30 days held out. Full report:
+`reports/real_evaluation.md`. The extract has no buy/sell flag and no reference fields.
+
+| Time since the bond last traded | Last-trade lookup | MuniPricer | 80% range coverage |
+|---|---|---|---|
+| Under 1 week | **6.7 bp** | 7.1 bp | 79% |
+| 1 to 4 weeks | 10.5 bp | **9.4 bp** | 87% |
+| 1 to 3 months | 12.7 bp | **11.8 bp** | 81% |
+| 3 to 12 months (26 trades) | 30.5 bp | **17.0 bp** | 58% |
+| No trade history | none | 24.9 bp | 76% |
+
+The last trade is the better guide for a bond that traded this week; the model wins once a bond goes quiet.
 
 ## Current results (synthetic data)
 

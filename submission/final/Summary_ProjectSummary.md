@@ -52,7 +52,7 @@ direction, the statement reader values a bond as of its statement date; the mark
 | Bond arithmetic | Closed-form bond math | Deterministic and testable against printed prices. No model needed |
 | Credit scorecard weights | Team judgement, in an editable file | Not enough labelled data to learn them; better visible and arguable than hidden |
 | Comparable bonds | Transparent similarity ranking | An analyst must be able to check it by hand |
-| Building all of it | Claude (chat and Claude Code) | Speed: two working tools and 338 tests in a quarter by three MBA students |
+| Building all of it | Claude (chat and Claude Code) | Speed: two working tools and 340 tests in a quarter by three MBA students |
 
 **Alternatives we considered.** The last-trade lookup (what holders do today) and a linear regression, both kept as
 baselines. Buying evaluated prices (not affordable for our users, and not explainable). Scraping EMMA for prices:
@@ -62,7 +62,8 @@ a pricing tool needs a page and a quote for every value, and a missed or invente
 of the two versions: rejected, because each covered the other's weakness (decision log, Decision 7).
 
 **Tradeoffs weighed.** *Accuracy versus data access*: we built on simulated trades first so the pipeline existed before
-real data arrived, at the cost of accuracy claims we cannot yet make about the real market. *Cost*: everything runs on
+real data arrived. When the real extract went in, it lacked the buy/sell flag and reference fields the simulator had,
+and the model's edge shrank accordingly (section 5). *Cost*: everything runs on
 free infrastructure (Streamlit Community Cloud, GitHub); the only paid input would be a licensed price feed or the MSRB
 subscription, free to academic researchers. *Privacy*: the tool handles public documents and public trade data; it
 stores no user data, and the statement reader's local interface binds only to the user's own machine. *Effort*: rules
@@ -95,7 +96,8 @@ over an LLM for extraction cost more engineering time, and bought traceability.
 | A confident price for a bond the model does not cover | Matured and taxable bonds get a reason, not a price; defaulted inputs are listed |
 | A range that looks calibrated because calibration hid drift | Calibrated at exactly 80%, per staleness bucket, checked over four time windows |
 | A stale statement value presented as today's price | The app labels the statement value with its date and says when it is more than six months old |
-| Simulated data that confirms itself | Every simulated number is labelled as such in the app and the reports |
+| Simulated data that confirms itself | Retrained on 191,105 real trades; the real result is reported beside the simulated one, including where the model loses |
+| A model that sounds authoritative where a simpler answer is better | For bonds that traded this week, the app says the last trade is the better guide |
 
 **Why the design works.** The market model is good at what learning is good at: combining many weak signals from
 trade history. It is weak where data is thin (never-traded bonds miss by 2.76 points) and blind to anything not in a
@@ -107,29 +109,39 @@ contribution.
 
 Full detail with commands to reproduce each number: *Evidence_Evaluation*.
 
-- **Beats today's method (simulated trades).** On 9,968 held-out trades, MuniPricer's average price error is 0.63 to
-  1.02 points depending on staleness, against 1.36 to 1.81 for the last-trade lookup. Across four separate 30-day
-  windows: 0.71 ± 0.02.
-- **Honest range.** 80% target; 79.4% ± 0.4% across windows; 78% to 83% in every staleness bucket.
+- **Real trades, against today's method.** Retrained on 191,105 real MSRB trades and tested on the final 30 days
+  (71,647 trades). For bonds that traded in the last week, the last-trade lookup is better (6.7 bp of yield error
+  against the model's 7.1 bp). Once a bond has gone a week or more without trading, the model wins: 9.4 against
+  10.5 bp at 1 to 4 weeks, 11.8 against 12.7 bp at 1 to 3 months, 17.0 against 30.5 bp at 3 to 12 months (only 26
+  trades). For bonds with no earlier trade (7% of trades), it is the only estimate: 24.9 bp. Against linear
+  regression: 8.7 against 15.0 bp overall. So criterion (1) is met for stale bonds, the tool's purpose, and not for
+  fresh ones.
+- **Honest range, on real data.** 80% target; 79.4% on the real test set and 78.6% to 80.6% across three separate
+  15-day windows.
+- **Real data found a flaw.** The first real run lost to the lookup by more (8.0 against 7.1 bp). The model saw a
+  bond's last trade only against the market benchmark *at that time*, and the real benchmark is noisy. Adding the last
+  yield against *today's* benchmark fixed most of it (9.3 to 8.7 bp overall). Simulated data never showed the problem.
+- **Simulated trades** (which, unlike the real extract, include the buy/sell side and full reference data): 0.63 to
+  1.01 points of price error by staleness, against 1.36 to 1.81 for the lookup; 0.71 ± 0.02 across four windows.
 - **Correct arithmetic (real document).** 34 of 34 printed O'Hare prices reproduced within 0.003 points. Spread curve
   fits the printed yields to 4.09 bp (in sample).
 - **Nothing invented (real document).** Of 34 O'Hare CUSIPs, 25 priced with inputs from the statement, 7 refused as
   redeemed, 2 refused as taxable. 8 of 9 model inputs come from the statement; the ninth is flagged as defaulted.
 - **Practitioner review.** Justin confirmed the gap and the analyst use case; we built his one product recommendation,
   comparable bonds.
-- **338 automated tests** across both halves, run on every push.
+- **340 automated tests** across both halves, run on every push.
 
-**What the evidence does not show.** The price model's accuracy is still measured on simulated trades. The real trade
-extract we have is almost entirely first-year trading of new issues, without a buy/sell flag, so it calibrates the
-volume model but has not yet been used to retrain the price model. The statement reader has been tested on one real
-statement. One practitioner is one opinion.
+**What the evidence does not show.** The real extract is four months of early trading in new issues, so very few test
+bonds are months stale (26 trades at 3 to 12 months), which is exactly where the tool should matter most. It has no
+buy/sell flag, so the dealer markup the app shows is learned from simulated data only. The statement reader has been
+tested on one real statement. One practitioner is one opinion.
 
 ## 6. Real-world readiness
 
 **What it would take to use this for real.**
 
-1. **Real price data, licensed.** Retrain on 12 months of MSRB trades including seasoned bonds (the loader reads WRDS
-   and RTRS formats today). WRDS terms do not allow redistribution, so a public version needs the MSRB subscription or
+1. **Real price data, licensed.** Retrain on 12 months of MSRB trades including seasoned bonds and the trade-side flag
+   (the loader reads WRDS and RTRS formats today, and the real-data evaluation is one command). WRDS terms do not allow redistribution, so a public version needs the MSRB subscription or
    a vendor feed; until then, real-data models stay internal to the team.
 2. **Reference data.** A CUSIP-level file of ratings, sizes and call schedules (EMMA, Mergent, Bloomberg) for bonds
    priced without a statement. Ratings carry licensing costs.

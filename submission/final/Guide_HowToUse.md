@@ -49,7 +49,7 @@ Python 3.10 or newer. On a Mac, run `brew install libomp` first.
 git clone https://github.com/anub-awasthi/munipricer && cd munipricer
 pip install -r requirements.txt
 streamlit run app.py                                  # the app
-pytest -q                                             # 338 tests, about 30 seconds
+pytest -q                                             # 340 tests, about 30 seconds
 python evaluate.py                                    # market model evaluation -> reports/evaluation.md
 python evaluate_statement.py                          # statement checks -> reports/statement_evaluation.md
 python -m munibond analyze STATEMENT.pdf --cusip 167593L59   # statement reader from the command line
@@ -60,9 +60,12 @@ To retrain on real trades: put an MSRB export (WRDS or RTRS, `.csv` or `.xlsx`) 
 
 ```bash
 python load_msrb.py data/raw/*      # cleans it and writes reports/load_report.md (read the warnings)
-python train.py data/wrds_msrb.csv
-python evaluate.py data/wrds_msrb.csv
+python train.py data/wrds_msrb.csv --out models_real --test-days 30 --val-days 20
+python evaluate_real.py data/wrds_msrb.csv     # model vs the last-trade lookup -> reports/real_evaluation.md
 ```
+
+Keep real data and real-data models out of git: MSRB data from WRDS cannot be redistributed. `.gitignore` already
+excludes `data/wrds_*.csv` and `models_real/`.
 
 ## What it is not
 

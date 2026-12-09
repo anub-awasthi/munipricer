@@ -77,10 +77,8 @@ biased stand-in for par outstanding.
 **Why.** Fitting a parameter the data cannot support produces a confident wrong number. The tool's output now says,
 for every figure, whether it is measured, calibrated, assumed or judgement (`docs/statement/CONTEXT.md` section 5).
 
-**What did not happen.** The market model was **not** retrained on this extract by the final deadline. Its accuracy
-figures are still from simulated trades. The loader now reads the extract's format (Dec 9, see Decision 7), so
-retraining is a single command once the file is in the repo's `data/raw/` folder. **[TEAM: if you retrain before
-submitting, replace this paragraph with the numbers from `reports/evaluation.md`.]**
+**What did not happen then.** The market model was not retrained on this extract in weeks 7 to 9; that happened
+during the merge (Decision 9).
 
 ## Decision 4: do not scrape EMMA, and never invent a price (Nov 28)
 
@@ -169,8 +167,36 @@ shows a comps-only price, the median comp spread over today's benchmark, beside 
 themselves lets a user check the model the way an analyst would, and a large gap between the comps price and the model
 is a reason to look closer.
 
+## Decision 9: retrain the price model on real trades, and accept what it showed (Dec 9)
+
+**Situation.** With the loader able to read the RTRS extract, we retrained the market model on it: 191,105 trades in
+16,548 CUSIPs after removing 329,627 when-issued trades (before the dated date) and 46,058 exact duplicates. The
+extract has no buy/sell flag, no coupon and no reference fields, so the coupon is implied once per CUSIP from price and
+yield (per trade would have leaked each trade's own price into a feature) and every trade is treated as inter-dealer.
+
+**What it showed.** On the last 30 days (71,647 trades), the first real run missed by 9.3 bp of yield overall and
+**lost to the last-trade lookup**: 8.0 against 7.1 bp on bonds with an earlier trade. The simulated result, roughly
+half the lookup's error, did not survive contact with real data.
+
+**What we found.** The model saw a bond's last trade only as a spread over the market benchmark *at that time*. To
+predict "about the same yield as last time" it had to know how far the benchmark had moved since, which it was never
+given. On simulated data the benchmark was smooth, so this never mattered; on real trades the benchmark (the mean
+yield of all trades in three days) jumps as the maturity mix changes. We added the last yield measured against
+*today's* benchmark. Overall error fell to 8.7 bp and coverage rose from 77.9% to 79.4%. On simulated data the change
+made no difference, which is the point: only real data could find it.
+
+**What we accepted.** The lookup still wins for bonds that traded in the past week (6.7 against 7.1 bp). The model wins
+once a bond has been quiet for a week or more, and is the only estimate for never-traded bonds. That matches what the
+tool is for, so rather than tune until the headline looked better, we report it and changed the app: for a bond that
+traded in the last week, it tells the user the last trade is the better guide.
+
+**Data terms.** WRDS/MSRB data cannot be redistributed, so the data and the real-data model stay out of the public
+repository (`.gitignore`), the report holds aggregates only, and the deployed app keeps the simulated-data model. This
+was the plan at mid-quarter.
+
 ## What we would do with another month
 
-1. Retrain the market model on the real extract, then on seasoned trades (bonds more than a year past issue).
+1. Retrain on seasoned trades (bonds more than a year past issue) with the buy/sell flag, where the stale buckets
+   that matter most would have more than 26 test trades.
 2. Bank-qualified status and sector-specific indicator sets: five of the 31 indicators are airport-specific.
 3. Go back to Justin with the comps feature and take up his offer of beta testers.

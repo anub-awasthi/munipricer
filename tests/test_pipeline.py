@@ -67,6 +67,11 @@ def test_features_do_not_peek_into_the_future(small_trades):
     first = df.groupby("cusip").head(1)
     assert first["last_spread_same_cusip"].isna().all()
     assert first["days_since_last_trade"].isna().all()
+    assert first["last_yield_vs_bench_now"].isna().all()
+    # the last yield against today's benchmark is built from the previous trade's yield, never this one's
+    rest = df[df["last_yield_same_cusip"].notna()]
+    assert (rest["last_yield_vs_bench_now"] == rest["last_yield_same_cusip"] - rest["bench"]).all()
+    assert (rest["last_yield_same_cusip"].values == df.groupby("cusip")["yield"].shift(1).dropna().reindex(rest.index).values).all()
 
 
 def test_spread_target_is_level_free(small_trades):

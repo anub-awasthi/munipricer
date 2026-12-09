@@ -20,7 +20,7 @@ a 31-factor credit scorecard citing the page behind each finding, and the compar
 ## Try it
 
 - **Live app:** https://munipricer.streamlit.app **[TEAM: redeploy from the merged branch before submitting]**
-- **Code:** https://github.com/anub-awasthi/munipricer (338 automated tests, run on every push)
+- **Code:** https://github.com/anub-awasthi/munipricer (340 automated tests, run on every push)
 
 Two minutes: open the app, press Enter on the example CUSIP, and switch between buying and selling. Scroll to
 *Comparable bonds*. Then open *Read an official statement*: it opens on the real 462-page Chicago O'Hare 2018
@@ -28,9 +28,10 @@ statement, with all 34 bonds priced or refused with a reason.
 
 ## One thing to know before you look
 
-The price model is trained on simulated trades. The app says so on every page. The statement reader, the bond math
-and the trading-volume model are tested on real documents and 582,025 real MSRB trades. The decision log explains why,
-and what retraining on real prices takes.
+The price model was built on simulated trades and then retrained and tested on 191,105 real MSRB trades. On real
+data it beats the last-trade lookup only once a bond has gone a week or more without trading; for bonds that traded
+this week, the last trade is better, and the app says so. Evidence_Evaluation has both sets of numbers. The deployed
+app runs the simulated-data model, because MSRB data from WRDS cannot be redistributed.
 
 ## Who did what
 

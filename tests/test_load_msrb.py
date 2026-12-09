@@ -136,3 +136,19 @@ def test_implied_coupon_recovers_a_bullet_coupon():
 def test_excel_serial_dates_parse():
     d = L.to_date(pd.Series(["46082", "20260301", "2026-03-01"]))
     assert (d == pd.Timestamp("2026-03-01")).all()
+
+
+def test_implied_coupon_is_one_value_per_cusip(tmp_path):
+    """A per-trade implied coupon would carry that trade's own price into a feature; it must be per CUSIP."""
+    df = L.run([RTRS_FIXTURE], out=str(tmp_path / "o.csv"), report=str(tmp_path / "r.md"))
+    assert (df.groupby("cusip")["coupon"].nunique() == 1).all()
+
+
+def test_when_issued_trades_before_the_dated_date_are_dropped(tmp_path):
+    raw = pd.read_csv(RTRS_FIXTURE)
+    raw.iloc[0, raw.columns.get_loc("(trade_date) Trade Date")] = "2018-12-01"     # before its 2018-12-12 dated date
+    path = tmp_path / "wi.csv"
+    raw.to_csv(path, index=False)
+    df = L.run([str(path)], out=str(tmp_path / "o.csv"), report=str(tmp_path / "r.md"))
+    assert (df["trade_date"] >= df["dated_date"]).all()
+    assert "when-issued (before dated date)" in (tmp_path / "r.md").read_text()

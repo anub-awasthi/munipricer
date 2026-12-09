@@ -268,14 +268,20 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, Counter]:
     # only when the file has no coupon column at all; a blank coupon in a file that has one is a zero-coupon bond
     no_cpn = df["coupon"].isna() if df["coupon"].isna().all() else pd.Series(False, index=df.index)
     if no_cpn.any():
-        df.loc[no_cpn, "coupon"] = implied_coupon(df.loc[no_cpn, "price"], df.loc[no_cpn, "yield"],
-                                                  df.loc[no_cpn, "trade_date"], df.loc[no_cpn, "maturity_date"])
+        # one coupon per CUSIP (the median over its trades, rounded to 1/8). A per-trade implied coupon would be
+        # computed from that trade's own price and yield and leak the answer into a feature.
+        per_trade = implied_coupon(df.loc[no_cpn, "price"], df.loc[no_cpn, "yield"],
+                                   df.loc[no_cpn, "trade_date"], df.loc[no_cpn, "maturity_date"])
+        per_cusip = per_trade.groupby(df.loc[no_cpn, "cusip"]).median()
+        df.loc[no_cpn, "coupon"] = (np.round(df.loc[no_cpn, "cusip"].map(per_cusip) * 8) / 8).values
     drops["_coupon_implied"] = int(no_cpn.sum())
     df = drop(df["coupon"].isna() | (df["coupon"] <= 0), "zero or missing coupon")
     if "when_issued" in df:
         df = drop(df["when_issued"].astype(str).str.upper().str.startswith("Y"), "when-issued")
     if "weighted_price" in df:
         df = drop(df["weighted_price"].astype(str).str.upper().str.startswith("Y"), "weighted-average price")
+    # a trade before the issue's dated date is a when-issued trade, even where the file has no when-issued flag
+    df = drop(df["dated_date"].notna() & (df["trade_date"] < df["dated_date"]), "when-issued (before dated date)")
     df = drop((df["price"] < 40) | (df["price"] > 175), "price outside 40-175")
     df = drop((df["yield"] < -1) | (df["yield"] > 15), "yield outside -1 to 15")
     df = drop(df["maturity_date"] <= df["trade_date"], "matured before trade")
