@@ -4,7 +4,9 @@ Three presenters, all on camera the whole time (a webcam box in the corner while
 rubric marks down scripted delivery, so treat the lines below as talking points: say them in your own words. At a
 relaxed pace, about 140 words a minute, the spoken text below runs about 5:40. Trim before you add.
 
-**Before recording:** deploy the merged branch to Streamlit, open the app in one tab and the GitHub repo in another,
+**Screen recording:** `Video_ScreenCapture.mp4` is a silent 5:45 capture that follows the table below second for second, with the speaker and section named in a strip at the bottom. Play it full screen, share that window, and talk over it with all three webcams on. The code and report views in it are renders of the files in the repo.
+
+**If you share the live app instead:** deploy the merged branch to Streamlit, open the app in one tab and the GitHub repo in another,
 zoom the browser to 125%, and close notifications. Rehearse once with a timer.
 
 | Time | Who | On screen |
@@ -33,7 +35,7 @@ zoom the browser to 125%, and close notifications. Rehearse once with a timer.
 
 *Price a bond tab. Press Enter on the example CUSIP.*
 
-- "Here's a bond that last traded almost a year ago. The model says about 109, with an 80% range of 107 to 110.5."
+- "Here's a bond that last traded almost a year ago. The model says about 108.5, with an 80% range of 107 to 109.5."
 - *Switch to Selling to a dealer.* "If I'm selling instead of buying, the price drops by the dealer's markup. That's
   the number small holders never see."
 - *Point at the explanation and chart.* "Every sentence here comes from the model's own feature contributions: the
