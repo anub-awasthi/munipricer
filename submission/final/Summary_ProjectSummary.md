@@ -21,7 +21,7 @@ trades are where markups are largest.
 Who has the problem, from our own evidence:
 
 - **Small holders and local treasurers** (our original target). Our grounding for them is still secondhand.
-- **Buy-side credit analysts.** Justin, a municipal bond market practitioner we demoed to, said the tool replicates
+- **Buy-side credit analysts.** Justin Marlowe, a municipal finance professor at the University of Chicago, whom we demoed to on Dec 2, said the tool replicates
   work analysts at firms like Nuveen and Northern Trust do by hand every day, and called our gap identification "100%
   correct": EMMA 2.0 has been in development for years and still lacks this.
 - **What the data shows.** In a 582,025-trade MSRB extract (Oct 2025 to Jun 2026), 52% of trades are odd lots under
@@ -127,7 +127,7 @@ Full detail with commands to reproduce each number: *Evidence_Evaluation*.
   fits the printed yields to 4.09 bp (in sample).
 - **Nothing invented (real document).** Of 34 O'Hare CUSIPs, 25 priced with inputs from the statement, 7 refused as
   redeemed, 2 refused as taxable. 8 of 9 model inputs come from the statement; the ninth is flagged as defaulted.
-- **Practitioner review.** Justin confirmed the gap and the analyst use case; we built his one product recommendation,
+- **Expert review.** Justin Marlowe confirmed the gap and the analyst use case; we built his one product recommendation,
   comparable bonds.
 - **340 automated tests** across both halves, run on every push.
 

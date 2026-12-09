@@ -15,11 +15,12 @@ a 31-factor credit scorecard citing the page behind each finding, and the compar
 | 3 | **Guide_HowToUse** | How to use the live app in two minutes, and how to run it yourself | 3 min |
 | 4 | **Evidence_DecisionLog** | How the project changed after the mid-quarter update, and why | 8 min |
 | 5 | **Evidence_Evaluation** | Every accuracy claim, the command that reproduces it, and the failures | 5 min |
-| 6 | Evidence_MidQuarterPacket | The mid-quarter evidence packet, for the earlier history | optional |
+| 6 | Evidence_RealDataEvaluation | The market model on 191,105 real MSRB trades, against the last-trade lookup | 3 min |
+| 7 | Evidence_MidQuarterUpdate, Evidence_MidQuarterPacket | Our Nov 4 mid-quarter update and its evidence packet, for the earlier history | optional |
 
 ## Try it
 
-- **Live app:** https://munipricer.streamlit.app **[TEAM: redeploy from the merged branch before submitting]**
+- **Live app:** https://munipricer.streamlit.app
 - **Code:** https://github.com/anub-awasthi/munipricer (340 automated tests, run on every push)
 
 Two minutes: open the app, press Enter on the example CUSIP, and switch between buying and selling. Scroll to
@@ -37,5 +38,5 @@ app runs the simulated-data model, because MSRB data from WRDS cannot be redistr
 
 - **Anubhav Awasthi**: market model (pricing, range, explanations), Streamlit app, evaluation harness.
 - **Ibukun Agbaje**: statement reader (31-indicator extraction, bond math, volume model, news, price library).
-- **Eno Okon**: data sourcing and all data collection.
-- **[TEAM: who led the practitioner conversation and the merge, and anything else to credit]**
+- **Eno Okon**: data sourcing and all data collection, including the WRDS trade pull.
+- **Ibukun** also led the Dec 2 review with Justin Marlowe (University of Chicago). **Anu**, working with Claude, merged the two versions and retrained the model on real trades.
