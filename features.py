@@ -27,7 +27,7 @@ TARGET = "spread"            # what the model predicts: yield - bench
 
 CAT_COLS = ["state", "sector", "trade_type"]
 NUM_COLS = ["coupon", "years_to_maturity", "rating_num", "log_issue_size", "callable", "bank_qualified",
-            "insured", "log_par", "last_spread_same_cusip", "days_since_last_trade", "bucket_spread_30d",
+            "insured", "log_par", "last_spread_same_cusip", "last_yield_vs_bench_now", "days_since_last_trade", "bucket_spread_30d",
             "market_momentum_7d"]
 FEATURES = NUM_COLS + CAT_COLS
 
@@ -45,6 +45,7 @@ FRIENDLY = {
     "insured": "bond insurance",
     "log_par": "trade size",
     "last_spread_same_cusip": "this bond's last trade",
+    "last_yield_vs_bench_now": "this bond's last yield against today's market",
     "days_since_last_trade": "time since last trade",
     "bucket_spread_30d": "recent trades in similar bonds",
     "market_momentum_7d": "market direction this week",
@@ -138,7 +139,11 @@ def build_features(df: pd.DataFrame, bench_window: str = BENCH_WINDOW) -> pd.Dat
     # last trade of the same CUSIP, strictly earlier, as a spread over the benchmark at that time
     g = df.groupby("cusip")
     df["last_spread_same_cusip"] = g[TARGET].shift(1)
-    df["last_yield_same_cusip"] = g["yield"].shift(1)           # kept for reporting only
+    df["last_yield_same_cusip"] = g["yield"].shift(1)
+    # the last yield against today's benchmark. With only last_spread (against the benchmark *then*), the model
+    # cannot reproduce "same yield as last time" without knowing how far the benchmark has moved since, and on
+    # real trades the benchmark is noisy (its maturity mix changes daily). Found on the real RTRS extract.
+    df["last_yield_vs_bench_now"] = df["last_yield_same_cusip"] - df["bench"]
     df["days_since_last_trade"] = (df["trade_date"] - g["trade_date"].shift(1)).dt.days
 
     # trailing 30-day mean spread of similar bonds (same rating bucket, same maturity bucket), strictly earlier

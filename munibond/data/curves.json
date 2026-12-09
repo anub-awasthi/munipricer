@@ -1,0 +1,78 @@
+{
+  "_comment": [
+    "Benchmark curve snapshots. These are APPROXIMATE month-end levels bundled so",
+    "the tool runs out of the box; they are not a licensed AAA MMD or Treasury",
+    "feed. For any decision-relevant output supply your own scale with --curve, or",
+    "use --fit-to-os so the credit spread is calibrated to the statement's own",
+    "reoffering yields and the absolute curve level drops out.",
+    "Yields are decimals (0.0312 = 3.12%); keys are tenors in years."
+  ],
+  "curves": [
+    {
+      "name": "AAA MMD (approx. snapshot, Dec 2018)",
+      "kind": "tax_exempt",
+      "as_of": "2018-12-03",
+      "approximate": true,
+      "source": "approximate month-end level - replace with a licensed scale",
+      "points": {
+        "1": 0.0175, "2": 0.0188, "3": 0.0196, "5": 0.0214, "7": 0.0233,
+        "10": 0.0255, "15": 0.0282, "20": 0.0298, "25": 0.0307, "30": 0.0312
+      }
+    },
+    {
+      "name": "US Treasury (approx. snapshot, Dec 2018)",
+      "kind": "taxable",
+      "as_of": "2018-12-03",
+      "approximate": true,
+      "source": "approximate month-end level - replace with a dated curve",
+      "points": {
+        "1": 0.0270, "2": 0.0283, "3": 0.0282, "5": 0.0279, "7": 0.0285,
+        "10": 0.0291, "20": 0.0308, "30": 0.0317
+      }
+    },
+    {
+      "name": "AAA MMD (approx. snapshot, Dec 2021)",
+      "kind": "tax_exempt",
+      "as_of": "2021-12-31",
+      "approximate": true,
+      "source": "approximate month-end level - replace with a licensed scale",
+      "points": {
+        "1": 0.0010, "2": 0.0019, "3": 0.0029, "5": 0.0053, "7": 0.0082,
+        "10": 0.0103, "15": 0.0128, "20": 0.0146, "25": 0.0155, "30": 0.0157
+      }
+    },
+    {
+      "name": "US Treasury (approx. snapshot, Dec 2021)",
+      "kind": "taxable",
+      "as_of": "2021-12-31",
+      "approximate": true,
+      "source": "approximate month-end level - replace with a dated curve",
+      "points": {
+        "1": 0.0039, "2": 0.0073, "3": 0.0097, "5": 0.0126, "7": 0.0144,
+        "10": 0.0152, "20": 0.0194, "30": 0.0190
+      }
+    },
+    {
+      "name": "AAA MMD (approx. snapshot, mid-2025)",
+      "kind": "tax_exempt",
+      "as_of": "2025-06-30",
+      "approximate": true,
+      "source": "approximate month-end level - replace with a licensed scale",
+      "points": {
+        "1": 0.0255, "2": 0.0258, "3": 0.0262, "5": 0.0272, "7": 0.0288,
+        "10": 0.0320, "15": 0.0372, "20": 0.0412, "25": 0.0432, "30": 0.0443
+      }
+    },
+    {
+      "name": "US Treasury (approx. snapshot, mid-2025)",
+      "kind": "taxable",
+      "as_of": "2025-06-30",
+      "approximate": true,
+      "source": "approximate month-end level - replace with a dated curve",
+      "points": {
+        "1": 0.0396, "2": 0.0372, "3": 0.0371, "5": 0.0380, "7": 0.0396,
+        "10": 0.0423, "20": 0.0478, "30": 0.0478
+      }
+    }
+  ]
+}

@@ -33,7 +33,7 @@ from train import Split, evaluate, fit_all, split_by_time
 
 ABLATIONS = {
     "full model": {"drop": []},
-    "no bond history (last trade, days since, similar bonds)": {"drop": ["last_spread_same_cusip", "days_since_last_trade", "bucket_spread_30d"]},
+    "no bond history (last trade, days since, similar bonds)": {"drop": ["last_spread_same_cusip", "last_yield_vs_bench_now", "days_since_last_trade", "bucket_spread_30d"]},
     "no trade features (size, buy/sell)": {"drop": ["log_par", "trade_type"]},
     "no market momentum": {"drop": ["market_momentum_7d"]},
     "no reference fields (rating, size, call, insured, BQ)": {"drop": ["rating_num", "log_issue_size", "callable", "insured", "bank_qualified"]},

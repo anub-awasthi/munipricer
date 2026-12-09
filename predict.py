@@ -82,6 +82,12 @@ class MuniPricer:
             last_spread = float(b["last_yield"]) - self.benchmark_on(last_date)
         else:
             last_spread = np.nan
+        if "last_yield" in b and not pd.isna(b["last_yield"]):
+            last_vs_now = float(b["last_yield"]) - bench
+        elif not pd.isna(last_spread) and has_last:
+            last_vs_now = last_spread + self.benchmark_on(last_date) - bench
+        else:
+            last_vs_now = np.nan
         bucket = b.get("bucket_spread_30d", np.nan)
         if pd.isna(bucket):
             bucket = self.bucket_spread(rating, years)
@@ -96,6 +102,7 @@ class MuniPricer:
             "insured": int(bool(b.get("insured", False))),
             "log_par": np.log(max(float(b.get("par_traded", 25000)), 1000)),
             "last_spread_same_cusip": last_spread,
+            "last_yield_vs_bench_now": last_vs_now,
             "days_since_last_trade": (as_of - pd.Timestamp(last_date)).days if has_last else np.nan,
             "bucket_spread_30d": bucket,
             "market_momentum_7d": float(b.get("market_momentum_7d", self.meta.get("market_momentum_latest", 0.0))),
@@ -149,6 +156,10 @@ class MuniPricer:
             if pd.isna(v):
                 return "this bond has no earlier trade on record"
             return (f"this bond last traded {abs(v) * 100:.0f} bps {'above' if v > 0 else 'below'} the market at the time")
+        if f == "last_yield_vs_bench_now":
+            if pd.isna(v):
+                return "there is no earlier trade to compare with today's market"
+            return f"its last yield is {abs(v) * 100:.0f} bps {'above' if v > 0 else 'below'} today's market"
         if f == "bucket_spread_30d":
             if pd.isna(v):
                 return "there were no recent trades in similar bonds"

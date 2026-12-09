@@ -1,0 +1,73 @@
+{
+  "pricing": {
+    "base_spread_bp_at_A": 62.0,
+    "notch_slope_bp": 12.0,
+    "reference_notch": 6.0,
+    "tenor_slope_bp_per_year": 0.8,
+    "reference_tenor_years": 10.0,
+    "min_credit_spread_bp": 5.0,
+    "amt_penalty_bp": 24.0,
+    "insurance_benefit_bp": 10.0,
+    "de_minimis_bp_per_point": 6.0,
+    "discount_risk_bp_per_point": 7.0,
+    "call_premium_bp": 6.0,
+    "make_whole_discount_bp": 4.0,
+    "liquidity_bp_per_decade": 9.0,
+    "liquidity_reference_par": 25000000.0,
+    "taxable_spread_bp_at_A": 150.0,
+    "taxable_notch_slope_bp": 20.0,
+    "call_redemption_price": 100.0
+  },
+  "transaction_costs": {
+    "base_effective_spread_bp": 50.0,
+    "odd_lot_multiple": 2.4,
+    "block_threshold_par": 100000.0,
+    "price_sensitivity": true,
+    "_source": "MSRB transaction-cost research: average effective spread near 50 bp in late 2025 (63 bp peak in May 2022, 42 bp late-2021 trough); odd-lot (<$100K) to block cost ratio 2.4x in 2025, 3.4x in 2022; costs rise as a share of price when prices fall.",
+    "observed_price_range_bp": 72.7
+  },
+  "volume": {
+    "log_par_intercept": -4.198,
+    "log_par_slope": 0.8,
+    "first_year_multiple": 2.5,
+    "tax_status_multiple": {
+      "Non-AMT": 1.15,
+      "AMT": 0.85,
+      "Taxable": 0.75,
+      "Unknown": 1.0
+    },
+    "insured_multiple": 1.1,
+    "discount_multiple": 0.85,
+    "priced_to_call_multiple": 1.1,
+    "term_bond_multiple": 1.15,
+    "avg_trade_size": {
+      "Large (>=$50M)": 2059744.0,
+      "Medium ($5-50M)": 932000.0,
+      "Small (<$5M)": 200714.0
+    },
+    "taxable_trade_size_multiple": 2.0,
+    "odd_lot_share": {
+      "Large (>=$50M)": 0.4841,
+      "Medium ($5-50M)": 0.5165,
+      "Small (<$5M)": 0.5511
+    },
+    "_source": "Shape calibrated to published municipal market microstructure: trade frequency scales with CUSIP size, taxable series trade less often but in larger blocks, and odd lots dominate small serial CUSIPs. Treat levels as order-of-magnitude estimates and recalibrate against EMMA trade history for a specific credit.",
+    "seasoning_shares": {
+      "when-issued (before settlement)": 0.4198,
+      "days 0-30": 0.2628,
+      "days 31-90": 0.2616,
+      "days 91-365": 0.0558
+    },
+    "seasoning_daily_intensity": {
+      "days 0-7": 0.2057,
+      "days 8-30": 0.1391,
+      "days 31-60": 0.0883,
+      "days 61-90": 0.0724
+    },
+    "_calibrated_from": {
+      "trades": 582025,
+      "cusips": 41953,
+      "window": "2025-10-24 to 2026-06-30"
+    }
+  }
+}

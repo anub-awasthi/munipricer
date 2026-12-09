@@ -1,0 +1,464 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Muni Bond Tool - Chicago O&#x27;Hare International Airport</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #15202b; --muted: #5b6b7c; --line: #dfe6ec;
+  --card: #f7f9fb; --pos: #0b6b4f; --pos-bg: #e4f3ec;
+  --neg: #9c2b2b; --neg-bg: #fbe9e9; --neu: #5b6b7c; --neu-bg: #eef2f5;
+  --accent: #1f4e79;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11171d; --fg: #e8eef4; --muted: #9bacbd; --line: #26313c;
+    --card: #19212a; --pos: #5fd1a8; --pos-bg: #14302a;
+    --neg: #f1958f; --neg-bg: #32191a; --neu: #9bacbd; --neu-bg: #1d262f;
+    --accent: #7eb6e6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 2rem 1.5rem 4rem; background: var(--bg); color: var(--fg);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; padding-bottom: .4rem;
+  border-bottom: 1px solid var(--line); }
+h3 { font-size: .95rem; margin: 1.5rem 0 .5rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .06em; }
+.sub { color: var(--muted); margin: 0 0 1.5rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: .75rem; margin-bottom: 1.5rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: .85rem 1rem; }
+.card .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--muted); margin-bottom: .3rem; }
+.card .v { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.card .n { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: .75rem; }
+.gauge { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 1rem 1.1rem; }
+.gauge .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--muted); }
+.gauge .num { font-size: 1.9rem; font-weight: 650; font-variant-numeric: tabular-nums;
+  margin: .2rem 0; }
+.gauge .say { font-size: .9rem; color: var(--muted); }
+.track { position: relative; height: 8px; background: var(--neu-bg); border-radius: 99px;
+  margin: .7rem 0 .35rem; }
+.track i { position: absolute; top: 50%; width: 1px; height: 14px; margin-top: -7px;
+  background: var(--line); }
+.track b { position: absolute; top: -3px; width: 14px; height: 14px; border-radius: 50%;
+  margin-left: -7px; border: 2px solid var(--bg); }
+.scale { display: flex; justify-content: space-between; font-size: .7rem;
+  color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-bottom: .5rem; }
+th { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); font-weight: 600; padding: .45rem .5rem; border-bottom: 1px solid var(--line); }
+td { padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:hover { background: var(--card); }
+.num, th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: .1rem .45rem; border-radius: 5px; font-size: .78rem;
+  white-space: nowrap; }
+.pos { color: var(--pos); background: var(--pos-bg); }
+.neg { color: var(--neg); background: var(--neg-bg); }
+.neu { color: var(--neu); background: var(--neu-bg); }
+.unk { color: var(--muted); background: transparent; }
+.cat { font-weight: 600; background: var(--card); }
+.quote { color: var(--muted); font-size: .8rem; font-style: italic; }
+.pg { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+details { margin: .3rem 0; border: 1px solid var(--line); border-radius: 8px;
+  padding: .5rem .75rem; background: var(--card); }
+summary { cursor: pointer; font-weight: 560; }
+details p { margin: .45rem 0; font-size: .87rem; }
+.note { background: var(--card); border-left: 3px solid var(--accent); padding: .8rem 1rem;
+  border-radius: 0 8px 8px 0; font-size: .85rem; color: var(--muted); margin: 1.5rem 0; }
+.warn { border-left-color: var(--neg); }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
+  font-size: .8rem; color: var(--muted); }
+</style></head><body><div class='wrap'>
+<h1>Chicago O&#x27;Hare International Airport</h1>
+<p class='sub'>City of Chicago &middot; airport &middot; official statement 2018-12-04 &middot; 462 pages analysed</p>
+<div class='cards'>
+<div class='card'><div class='k'>Par amount</div><div class='v'>$2,012,880,000</div><div class='n'>3 series, 34 CUSIPs</div></div>
+<div class='card'><div class='k'>Underlying rating</div><div class='v'>A</div><div class='n'>notch 5.67</div></div>
+<div class='card'><div class='k'>Framework coverage</div><div class='v'>31/31</div><div class='n'>indicators found in the filing</div></div>
+<div class='card'><div class='k'>Model fit</div><div class='v'>4.09 bp</div><div class='n'>mean abs error vs the issue&#x27;s own yields (from 13.83 bp)</div></div>
+<div class='card'><div class='k'>Expected trades / yr</div><div class='v'>5,143</div><div class='n'>$1.5B par, 76% turnover</div></div>
+</div>
+<h2>Verdict</h2>
+<div class='verdict'>
+
+    <div class="gauge">
+      <div class="lbl">Price / yield</div>
+      <div class="num" style="color:var(--neu)">+0.14</div>
+      <div class="track"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
+        <b style="left:53.6%;background:var(--neu)"></b></div>
+      <div class="scale"><span>-2 adverse</span><span>0</span><span>+2 supportive</span></div>
+      <div class="say">balanced for pricing</div>
+    </div>
+
+    <div class="gauge">
+      <div class="lbl">Trade volume</div>
+      <div class="num" style="color:var(--pos)">+0.40</div>
+      <div class="track"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
+        <b style="left:60.1%;background:var(--pos)"></b></div>
+      <div class="scale"><span>-2 adverse</span><span>0</span><span>+2 supportive</span></div>
+      <div class="say">mildly supportive of trading activity</div>
+    </div>
+</div>
+<div class='note'>Scores run from -2 (clearly adverse) to +2 (clearly supportive) and average the indicators this document actually answered. Issue-level indicator effect on the credit spread: <strong>+1.5 bp</strong>; on expected trade count: <strong>&times;1.659</strong>.</div>
+<h2>CUSIP view</h2>
+<p class='sub'>Valued as at 2026-11-28.</p>
+<h3>News</h3><div class='note'>Searched 2026-11-28 21:58: 80 headlines, 6 matched a scoring term. Price signal <strong>-0.00</strong> &rarr; <strong>+0.1 bp</strong> on the spread; volume <strong>&times;1.09</strong>. Scores come from an editable keyword lexicon, so read the stories rather than relying on the number.</div><table><thead><tr><th>Date</th><th>Headline</th><th class='num'>Price</th><th class='num'>Volume</th></tr></thead><tbody><tr><td class='pg'>2025-01-21</td><td><a href='https://news.google.com/rss/articles/CBMifkFVX3lxTE9ZR2lyUWFUT3pTZHpRNnZXMlRwYmRPakpTX1hyWm52WWRudTFFdHV0dm9oU2tVdm5pOGhDNE9aU01HTlBZRlFHbUJzX0VMeTN1YWR1eUpFblotUWd0SVJ4R0J1Qld6a2psMGZsZGtySHNtNVJERFJkV2g5UkZUZw?oc=5' target='_blank' rel='noopener'>S&amp;P just downgraded Chicago. What does that mean? - A City That Works</a><div class='quote'>A City That Works &middot; rating downgrade</div></td><td class='num'><span class='tag neg'>-0.90</span></td><td class='num'>+0.80</td></tr><tr><td class='pg'>2023-05-25</td><td><a href='https://news.google.com/rss/articles/CBMihAFBVV95cUxOeFRlLUY5VEhzWDkwWmJkOWJKTVgxNFliX2g2THlQWG9fVTQtTXp1SVRJYnpFTXBpQnpKV1dZTE1yYUdnSXB4UUJPN0FYSkxOM3Q5Yi1PcGNpTVNCQk9GTjgzaXpNY1hwRGFJeVQ4b3ZvN04zUHg3ZW10S1h2STI5OTFhUXE?oc=5' target='_blank' rel='noopener'>Chicago&#x27;s Recent Rating Upgrades - Civic Federation</a><div class='quote'>Civic Federation &middot; rating upgrade</div></td><td class='num'><span class='tag pos'>+0.90</span></td><td class='num'>+0.60</td></tr><tr><td class='pg'>2025-09-10</td><td><a href='https://news.google.com/rss/articles/CBMiiAFBVV95cUxPdHZxck9tcWk5OWV3MC14cUV0NXozSlhNVGotMzRJX0tMRkk2TXZIbVVFOURSUkFCS2J5Q0R5bklDamhzUFEwM09xb012c3BqZXRSNUJ2NktfLW13ZUI3WmVOdGJIQ3I3NjZZMk1LS2Q4dTdHanJUMlB6VVV2bFJmZjFwR0hKVFI1?oc=5' target='_blank' rel='noopener'>Chicago bonds cheapen despite broader market rally - Bond Buyer</a><div class='quote'>Bond Buyer &middot; spreads tightening</div></td><td class='num'><span class='tag pos'>+0.40</span></td><td class='num'>+0.30</td></tr><tr><td class='pg'>2026-02-18</td><td><a href='https://news.google.com/rss/articles/CBMisAFBVV95cUxQMmdKR3VWNlZsS3l2V2xuVGQ2UGhtbHRhM2dpSTVYaVVPWDhwc1U5OGtDRVNsOTVlNGlxTVphUEh3Z1BKTHlRVHFmRlYzdTM0MDZPaEFka3AzSk5wdll6YVBwYUdPRUNfMUpHSkRqQTNBMGpvanZvSHZGTWhiRUJJbW5uWFNhakljTERRS1YxMjgxRDRmazY3cERONUF0bnlaWEFKNVdYRW1YRDI4dXUtdQ?oc=5' target='_blank' rel='noopener'>Chicago Seeks $476 Million From Muni Market for O’Hare Airport Revamp - Bloomberg.com</a><div class='quote'>Bloomberg.com &middot; planned issuance</div></td><td class='num'><span class='tag neg'>-0.10</span></td><td class='num'>+0.50</td></tr><tr><td class='pg'>2026-09-23</td><td><a href='https://news.google.com/rss/articles/CBMiYkFVX3lxTE1GYVVmeEJKdnJfWHQ3WXhJZ0liZ2NocUJ4QVkxLWdGSEZxZzJ6d1ZzRFVvQlg4eEQ1R0s5MFVoX2dxTnBvV1gtY1RGcWZQLWdMenl1MmJTYndPamxoOXJ0VnJn?oc=5' target='_blank' rel='noopener'>Bond markets sell off - Bond Buyer</a><div class='quote'>Bond Buyer &middot; market sell-off</div></td><td class='num'><span class='tag neg'>-0.16</span></td><td class='num'>+0.20</td></tr><tr><td class='pg'>2026-08-20</td><td><a href='https://news.google.com/rss/articles/CBMi7gFBVV95cUxOZEdKZFhULXFJRDdEMlNQZkR5dEhVWmR6bmhWY2JHT0pNVWxOVTJtNTNQc1EzSVdJZC1vTXN0V0xZZVNfU1FWLTFZMnhYWGFad0d5T0dONGtCTTc4WU80cDdkblNlOEdNM082bDdfSmo2SHdLRU1VRUs3c3V0S3hfR055cElpc3prdVd6UjVyTWZhYmZkbldleGtMM19oeW9md3VCTHZ2OEROQ3doQlEyUEw3ZkFvelpUSmk0VG5hWTJCcHFKbTRDUlEzeThMQ242b1h1QkduZGdhWEZhYmU5NmxKNjZ3SjJNc0tUd21B?oc=5' target='_blank' rel='noopener'>KBRA Assigns A+ Rating With a Stable Outlook to Chicago O&#x27;Hare International Airport Senior Lien GARBs - Business Wire</a><div class='quote'>Business Wire &middot; outlook affirmed</div></td><td class='num'><span class='tag pos'>+0.20</span></td><td class='num'>+0.00</td></tr></tbody></table>
+<h3>167593L59 &middot; 2018A 2048 5.000%</h3>
+<div class='cards'><div class='card'><div class='k'>Reasonable price</div><div class='v'>97.869</div><div class='n'>yield 5.159%</div></div><div class='card'><div class='k'>Last traded price</div><div class='v'>not available</div><div class='n'>no public price source reachable</div></div><div class='card'><div class='k'>Signal</div><div class='v'>NO VIEW</div></div><div class='card'><div class='k'>Probability of profit</div><div class='v'>67%</div><div class='n'>over 1 year</div></div></div>
+<p class='quote'>Basis: statement fair value at a 100 bp spread (model 99 bp)</p>
+<p class='quote'>Price source: no price available: not in the supplied trade extract and no price source configured. <a href='https://emma.msrb.org/Security/Details/167593L59' target='_blank' rel='noopener'>verify on EMMA</a></p>
+<div class='note neu-note'>No recent trade price is available for this CUSIP, so there is nothing to compare the model&#x27;s value against. EMMA refuses automated requests; open the EMMA link to check by hand, or supply a trade extract that covers it.</div>
+<h4>Expected price trajectory</h4>
+<svg viewBox='0 0 860 300' class='chart' role='img' aria-label='Index (100 = today)' xmlns='http://www.w3.org/2000/svg'><line x1='58' y1='238.0' x2='842' y2='238.0' class='grid'/><text x='50' y='242.0' class='ylab'>100</text><line x1='58' y1='194.8' x2='842' y2='194.8' class='grid'/><text x='50' y='198.8' class='ylab'>102</text><line x1='58' y1='151.5' x2='842' y2='151.5' class='grid'/><text x='50' y='155.5' class='ylab'>104</text><line x1='58' y1='108.3' x2='842' y2='108.3' class='grid'/><text x='50' y='112.3' class='ylab'>106</text><line x1='58' y1='65.0' x2='842' y2='65.0' class='grid'/><text x='50' y='69.0' class='ylab'>108</text><line x1='58' y1='21.8' x2='842' y2='21.8' class='grid'/><text x='50' y='25.8' class='ylab'>110</text><line x1='58' y1='238.0' x2='842' y2='238.0' class='baseline'/><text x='58.0' y='272.0' class='xlab'>Q4 2026</text><text x='150.2' y='272.0' class='xlab'>Q2 2029</text><text x='242.5' y='272.0' class='xlab'>Q4 2031</text><text x='334.7' y='272.0' class='xlab'>Q2 2034</text><text x='426.9' y='272.0' class='xlab'>Q4 2036</text><text x='519.2' y='272.0' class='xlab'>Q2 2039</text><text x='611.4' y='272.0' class='xlab'>Q4 2041</text><text x='703.6' y='272.0' class='xlab'>Q2 2044</text><text x='795.9' y='272.0' class='xlab'>Q4 2046</text><line x1='58' y1='22' x2='58' y2='254' class='axis'/><line x1='58' y1='254' x2='842' y2='254' class='axis'/><polyline points='58.0,238.0 67.2,234.8 76.4,231.7 85.7,228.7 94.9,225.7 104.1,222.6 113.3,217.0 122.6,211.4 131.8,206.0 141.0,200.4 150.2,195.2 159.5,189.6 168.7,184.6 177.9,179.2 187.1,174.2 196.4,169.0 205.6,164.3 214.8,159.3 224.0,154.8 233.2,149.8 242.5,145.5 251.7,140.7 260.9,136.6 270.1,132.1 279.4,127.9 288.6,123.6 297.8,118.4 307.0,113.0 316.3,108.1 325.5,102.9 334.7,98.3 343.9,93.6 353.2,89.2 362.4,84.7 371.6,80.6 380.8,76.5 390.0,72.8 399.3,68.9 408.5,65.7 417.7,62.2 426.9,59.4 436.2,56.2 445.4,53.8 454.6,51.2 463.8,49.0 473.1,46.9 482.3,45.1 491.5,43.2 500.7,41.9 510.0,40.6 519.2,39.7 528.4,38.9 537.6,38.4 546.8,38.0 556.1,38.2 565.3,38.4 574.5,39.1 583.7,39.7 593.0,41.9 602.2,44.1 611.4,46.6 620.6,49.2 629.9,52.3 639.1,55.3 648.3,59.0 657.5,62.4 666.8,67.2 676.0,71.9 685.2,77.1 694.4,82.1 703.6,87.5 712.9,92.9 722.1,98.8 731.3,104.6 740.5,111.1 749.8,117.4 759.0,124.1 768.2,130.8 777.4,137.9 786.7,144.8 795.9,152.4 805.1,159.5 814.3,167.5 823.6,175.1 832.8,183.1 842.0,190.9' fill='none' stroke='var(--accent)' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round'/><text x='66' y='34' class='slab' fill='var(--accent)'>Price index</text><text x='14' y='138.0' class='axlab' transform='rotate(-90 14 138.0)'>Index (100 = today)</text><text x='450.0' y='294' class='axlab'>Quarter</text></svg>
+<p class='quote'>indexed to 100 at Q4 2026, rising to 109 by Q1 2040, ending at 102 at redemption in Q1 2048</p>
+<ul class='drivers'><li>Pull to par: the bond is worth 97.87 today and is carried up toward 100 as redemption approaches.</li><li>Roll-down supports the price as the bond shortens and is valued against a nearer point of the yield curve.</li><li>News left the spread effectively unchanged.</li></ul>
+<h4>Expected trade volume trajectory</h4>
+<svg viewBox='0 0 860 300' class='chart' role='img' aria-label='Trades per quarter' xmlns='http://www.w3.org/2000/svg'><line x1='58' y1='217.6' x2='842' y2='217.6' class='grid'/><text x='50' y='221.6' class='ylab'>60</text><line x1='58' y1='178.0' x2='842' y2='178.0' class='grid'/><text x='50' y='182.0' class='ylab'>70</text><line x1='58' y1='138.3' x2='842' y2='138.3' class='grid'/><text x='50' y='142.3' class='ylab'>80</text><line x1='58' y1='98.7' x2='842' y2='98.7' class='grid'/><text x='50' y='102.7' class='ylab'>90</text><line x1='58' y1='59.1' x2='842' y2='59.1' class='grid'/><text x='50' y='63.1' class='ylab'>100</text><line x1='58' y1='19.5' x2='842' y2='19.5' class='grid'/><text x='50' y='23.5' class='ylab'>110</text><text x='58.0' y='272.0' class='xlab'>Q4 2026</text><text x='150.2' y='272.0' class='xlab'>Q2 2029</text><text x='242.5' y='272.0' class='xlab'>Q4 2031</text><text x='334.7' y='272.0' class='xlab'>Q2 2034</text><text x='426.9' y='272.0' class='xlab'>Q4 2036</text><text x='519.2' y='272.0' class='xlab'>Q2 2039</text><text x='611.4' y='272.0' class='xlab'>Q4 2041</text><text x='703.6' y='272.0' class='xlab'>Q2 2044</text><text x='795.9' y='272.0' class='xlab'>Q4 2046</text><line x1='58' y1='22' x2='58' y2='254' class='axis'/><line x1='58' y1='254' x2='842' y2='254' class='axis'/><polyline points='58.0,117.4 67.2,128.6 76.4,137.2 85.7,144.1 94.9,149.6 104.1,154.2 113.3,125.1 122.6,96.0 131.8,66.8 141.0,38.0 150.2,73.3 159.5,108.3 168.7,142.9 177.9,176.9 187.1,179.1 196.4,181.1 205.6,183.0 214.8,184.9 224.0,186.7 233.2,188.5 242.5,190.2 251.7,191.8 260.9,193.5 270.1,195.0 279.4,196.5 288.6,198.0 297.8,199.4 307.0,200.8 316.3,202.1 325.5,203.4 334.7,204.7 343.9,205.9 353.2,207.1 362.4,208.3 371.6,209.4 380.8,210.5 390.0,211.6 399.3,212.6 408.5,213.6 417.7,214.6 426.9,215.6 436.2,216.5 445.4,217.4 454.6,218.2 463.8,219.1 473.1,219.9 482.3,220.7 491.5,221.5 500.7,222.2 510.0,223.0 519.2,223.7 528.4,224.4 537.6,225.0 546.8,225.7 556.1,226.3 565.3,226.9 574.5,227.5 583.7,228.1 593.0,228.7 602.2,229.2 611.4,229.8 620.6,230.3 629.9,230.8 639.1,231.3 648.3,231.8 657.5,232.2 666.8,232.7 676.0,233.1 685.2,233.5 694.4,234.0 703.6,234.4 712.9,234.7 722.1,235.1 731.3,235.5 740.5,235.8 749.8,236.2 759.0,236.5 768.2,236.9 777.4,237.1 786.7,237.4 795.9,237.8 805.1,238.0 814.3,219.6 823.6,200.9 832.8,182.2 842.0,163.5' fill='none' stroke='var(--pos)' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round'/><text x='66' y='34' class='slab' fill='var(--pos)'>Trades per quarter</text><text x='14' y='138.0' class='axlab' transform='rotate(-90 14 138.0)'>Trades per quarter</text><text x='450.0' y='294' class='axlab'>Quarter</text></svg>
+<p class='quote'>Buying at 97.869, the model expects 98.424 plus 5.00 of coupon less 0.50 of cost: a +5.05 point gain against a 11.16 point standard deviation from duration 15.9 times a 70 bp yield-volatility assumption.</p>
+<h3>167593M41 &middot; 2018B 2044 4.000%</h3>
+<div class='cards'><div class='card'><div class='k'>Reasonable price</div><div class='v'>89.165</div><div class='n'>yield 4.927%</div></div><div class='card'><div class='k'>Last traded price</div><div class='v'>not available</div><div class='n'>no public price source reachable</div></div><div class='card'><div class='k'>Signal</div><div class='v'>NO VIEW</div></div><div class='card'><div class='k'>Probability of profit</div><div class='v'>70%</div><div class='n'>over 1 year</div></div></div>
+<p class='quote'>Basis: statement fair value at a 104 bp spread (model 104 bp)</p>
+<p class='quote'>Price source: no price available: not in the supplied trade extract and no price source configured. <a href='https://emma.msrb.org/Security/Details/167593M41' target='_blank' rel='noopener'>verify on EMMA</a></p>
+<div class='note neu-note'>No recent trade price is available for this CUSIP, so there is nothing to compare the model&#x27;s value against. EMMA refuses automated requests; open the EMMA link to check by hand, or supply a trade extract that covers it.</div>
+<h4>Expected price trajectory</h4>
+<svg viewBox='0 0 860 300' class='chart' role='img' aria-label='Index (100 = today)' xmlns='http://www.w3.org/2000/svg'><line x1='58' y1='238.0' x2='842' y2='238.0' class='grid'/><text x='50' y='242.0' class='ylab'>100</text><line x1='58' y1='163.3' x2='842' y2='163.3' class='grid'/><text x='50' y='167.3' class='ylab'>105</text><line x1='58' y1='88.5' x2='842' y2='88.5' class='grid'/><text x='50' y='92.5' class='ylab'>110</text><line x1='58' y1='13.8' x2='842' y2='13.8' class='grid'/><text x='50' y='17.8' class='ylab'>115</text><line x1='58' y1='238.0' x2='842' y2='238.0' class='baseline'/><text x='58.0' y='272.0' class='xlab'>Q4 2026</text><text x='148.9' y='272.0' class='xlab'>Q4 2028</text><text x='239.8' y='272.0' class='xlab'>Q4 2030</text><text x='330.7' y='272.0' class='xlab'>Q4 2032</text><text x='421.6' y='272.0' class='xlab'>Q4 2034</text><text x='512.5' y='272.0' class='xlab'>Q4 2036</text><text x='603.4' y='272.0' class='xlab'>Q4 2038</text><text x='694.3' y='272.0' class='xlab'>Q4 2040</text><text x='785.2' y='272.0' class='xlab'>Q4 2042</text><line x1='58' y1='22' x2='58' y2='254' class='axis'/><line x1='58' y1='254' x2='842' y2='254' class='axis'/><polyline points='58.0,238.0 69.4,232.6 80.7,227.5 92.1,222.2 103.4,217.1 114.8,211.8 126.2,206.9 137.5,201.7 148.9,196.7 160.3,191.7 171.6,186.0 183.0,180.0 194.3,174.3 205.7,168.3 217.1,163.0 228.4,157.3 239.8,151.8 251.2,146.2 262.5,141.1 273.9,135.8 285.2,130.7 296.6,125.4 308.0,120.7 319.3,115.7 330.7,110.9 342.1,106.2 353.4,101.8 364.8,97.3 376.1,93.0 387.5,88.7 398.9,84.8 410.2,80.6 421.6,76.7 433.0,72.8 444.3,69.4 455.7,65.8 467.0,62.5 478.4,59.2 489.8,56.4 501.1,53.4 512.5,50.7 523.9,48.2 535.2,46.5 546.6,44.9 557.9,43.4 569.3,42.0 580.7,41.0 592.0,39.8 603.4,38.9 614.8,38.1 626.1,38.1 637.5,38.0 648.8,38.3 660.2,38.4 671.6,38.7 682.9,39.0 694.3,39.6 705.7,40.2 717.0,41.1 728.4,42.0 739.7,43.1 751.1,44.1 762.5,45.5 773.8,46.8 785.2,48.2 796.6,49.7 807.9,51.3 819.3,52.9 830.6,54.7 842.0,56.4' fill='none' stroke='var(--accent)' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round'/><text x='66' y='34' class='slab' fill='var(--accent)'>Price index</text><text x='14' y='138.0' class='axlab' transform='rotate(-90 14 138.0)'>Index (100 = today)</text><text x='450.0' y='294' class='axlab'>Quarter</text></svg>
+<p class='quote'>indexed to 100 at Q4 2026, rising to 113 by Q3 2039, ending at 112 at redemption in Q1 2044</p>
+<ul class='drivers'><li>Pull to par: the bond is worth 89.17 today and is carried up toward 100 as redemption approaches.</li><li>Roll-down supports the price as the bond shortens and is valued against a nearer point of the yield curve.</li><li>News left the spread effectively unchanged.</li></ul>
+<h4>Expected trade volume trajectory</h4>
+<svg viewBox='0 0 860 300' class='chart' role='img' aria-label='Trades per quarter' xmlns='http://www.w3.org/2000/svg'><line x1='58' y1='184.4' x2='842' y2='184.4' class='grid'/><text x='50' y='188.4' class='ylab'>60</text><line x1='58' y1='110.6' x2='842' y2='110.6' class='grid'/><text x='50' y='114.6' class='ylab'>70</text><line x1='58' y1='36.8' x2='842' y2='36.8' class='grid'/><text x='50' y='40.8' class='ylab'>80</text><text x='58.0' y='272.0' class='xlab'>Q4 2026</text><text x='148.9' y='272.0' class='xlab'>Q4 2028</text><text x='239.8' y='272.0' class='xlab'>Q4 2030</text><text x='330.7' y='272.0' class='xlab'>Q4 2032</text><text x='421.6' y='272.0' class='xlab'>Q4 2034</text><text x='512.5' y='272.0' class='xlab'>Q4 2036</text><text x='603.4' y='272.0' class='xlab'>Q4 2038</text><text x='694.3' y='272.0' class='xlab'>Q4 2040</text><text x='785.2' y='272.0' class='xlab'>Q4 2042</text><line x1='58' y1='22' x2='58' y2='254' class='axis'/><line x1='58' y1='254' x2='842' y2='254' class='axis'/><polyline points='58.0,38.0 69.4,57.6 80.7,72.6 92.1,84.5 103.4,94.1 114.8,102.2 126.2,109.0 137.5,115.0 148.9,120.4 160.3,125.3 171.6,129.8 183.0,134.1 194.3,138.0 205.7,141.9 217.1,145.5 228.4,149.0 239.8,152.4 251.2,155.7 262.5,158.8 273.9,161.9 285.2,164.9 296.6,167.8 308.0,170.6 319.3,173.2 330.7,175.9 342.1,178.5 353.4,180.9 364.8,183.3 376.1,185.7 387.5,188.0 398.9,190.1 410.2,192.3 421.6,194.4 433.0,196.4 444.3,198.4 455.7,200.3 467.0,202.1 478.4,204.0 489.8,205.7 501.1,207.4 512.5,209.1 523.9,210.7 535.2,212.3 546.6,213.7 557.9,215.2 569.3,216.7 580.7,218.1 592.0,219.4 603.4,220.7 614.8,222.0 626.1,223.2 637.5,224.4 648.8,225.6 660.2,226.8 671.6,227.9 682.9,228.9 694.3,230.0 705.7,231.0 717.0,232.0 728.4,232.9 739.7,233.9 751.1,234.8 762.5,235.6 773.8,236.5 785.2,237.3 796.6,238.0 807.9,205.3 819.3,172.3 830.6,139.1 842.0,106.1' fill='none' stroke='var(--pos)' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round'/><text x='66' y='34' class='slab' fill='var(--pos)'>Trades per quarter</text><text x='14' y='138.0' class='axlab' transform='rotate(-90 14 138.0)'>Trades per quarter</text><text x='450.0' y='294' class='axlab'>Quarter</text></svg>
+<p class='quote'>Buying at 89.165, the model expects 90.410 plus 4.00 of coupon less 0.50 of cost: a +4.75 point gain against a 9.06 point standard deviation from duration 12.9 times a 70 bp yield-volatility assumption.</p>
+<div class='note'><ul>
+<li>No traded price found for 2 CUSIP(s). EMMA refuses automated requests, so the tool links out rather than scraping it; supply a trade extract with --trades for a priced comparison.</li>
+</ul></div>
+<h2>Indicator scorecard</h2>
+<table><thead><tr><th class='num'>#</th><th>Indicator</th><th>Price</th><th>Volume</th><th class='num'>Spread</th><th>Value found in the filing</th><th class='num'>Page</th></tr></thead><tbody>
+<tr class='cat'><td></td><td colspan='6'>Issue structure</td></tr>
+<tr><td class='num'>1</td><td>Total par amount</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>-8.0</td><td>$2,012,880,000 across 3 series, 34 CUSIPs</td><td class='num pg'>1</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Tax status</td></tr>
+<tr><td class='num'>2</td><td>AMT series present</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag neg'>▼ more negative</span></td><td class='num'></td><td>2018A: $600,785,000 (29.8% of par)</td><td class='num pg'>1</td></tr>
+<tr><td class='num'>3</td><td>Non-AMT tax-exempt series present</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'></td><td>2018B: $612,095,000 (30.4% of par)</td><td class='num pg'>1</td></tr>
+<tr><td class='num'>4</td><td>Taxable series present</td><td><span class='tag neu'>● neutral</span></td><td><span class='tag neg'>▼ more negative</span></td><td class='num'></td><td>2018C: $800,000,000 (39.7% of par)</td><td class='num pg'>1</td></tr>
+<tr><td class='num'>5</td><td>In-state income tax treatment</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag neg'>▼ more negative</span></td><td class='num'>+3.0</td><td>Interest is NOT exempt from Illinois income tax</td><td class='num pg'>1</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Security</td></tr>
+<tr><td class='num'>6</td><td>Type of pledge</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>+3.0</td><td>Revenue bond - limited obligation; issuer taxing power NOT pledged (sector: airport)</td><td class='num pg'>1</td></tr>
+<tr><td class='num'>7</td><td>Lien position and parity debt outstanding</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>-4.5</td><td>Senior lien; parity debt outstanding $7,309,740,000</td><td class='num pg'>67</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Credit</td></tr>
+<tr><td class='num'>8</td><td>Underlying ratings</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>-6.0</td><td>S&amp;P A (stable); Fitch A (stable); KBRA A+ (stable); no rating from Moody&#x27;s</td><td class='num pg'>108</td></tr>
+<tr><td class='num'>9</td><td>Bond insurance</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'></td><td>2 insured CUSIP(s) (AGM, BAM), $186,095,000 = 9.2% of par</td><td class='num pg'>2</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Coupon and price</td></tr>
+<tr><td class='num'>10</td><td>Premium vs. discount coupons</td><td><span class='tag neu'>● neutral</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'></td><td>coupons 4%, 4.375%, 4.472%, 4.572%, 5%; prices 95.963-113.616; 4 discount / 28 premium CUSIPs (22.1% of par at a discount)</td><td class='num pg'></td></tr>
+<tr class='cat'><td></td><td colspan='6'>Call features</td></tr>
+<tr><td class='num'>11</td><td>Optional par call</td><td><span class='tag neu'>● neutral</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'></td><td>37.5% of par priced to the Jan 1, 2029 call date; 18 of 34 CUSIPs</td><td class='num pg'>2</td></tr>
+<tr><td class='num'>12</td><td>Make-whole call</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'></td><td>Make-whole call present at Treasury + 25 bp</td><td class='num pg'>21</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Maturity structure</td></tr>
+<tr><td class='num'>13</td><td>Sinking-fund term bonds</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'></td><td>10 term bond(s), $1,781,155,000 = 88.5% of par; mandatory sinking fund redemption described</td><td class='num pg'>21</td></tr>
+<tr><td class='num'>14</td><td>Size distribution by CUSIP</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'></td><td>CUSIP par $655,000 to $400,000,000; median $24,820,000; 15 CUSIPs under $5M; 88.5% of par in CUSIPs &gt;= $50M</td><td class='num pg'></td></tr>
+<tr class='cat'><td></td><td colspan='6'>Pricing at issue</td></tr>
+<tr><td class='num'>15</td><td>Reoffering yield range</td><td><span class='tag neu'>● neutral</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'></td><td>2.290% to 4.572%; par-weighted 4.233%</td><td class='num pg'></td></tr>
+<tr class='cat'><td></td><td colspan='6'>Distribution</td></tr>
+<tr><td class='num'>16</td><td>Minimum denomination</td><td><span class='tag neu'>● neutral</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'></td><td>Integral multiples of $5,000</td><td class='num pg'>24</td></tr>
+<tr><td class='num'>17</td><td>Underwriting syndicate and discount</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>-1.5</td><td>senior manager J.P. Morgan; 23 firms in the syndicate; underwriters&#x27; discount $11,542,253 ($5.73 per $1,000)</td><td class='num pg'>102</td></tr>
+<tr><td class='num'>18</td><td>Retail distribution agreements</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>-1.0</td><td>Retail distribution agreements present; platforms: Charles Schwab, Commonwealth Financial, GMS Group, Janney, LPL Financial, Raymond James, Rockfleet, TD Ameritrade</td><td class='num pg'>102</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Use of proceeds</td></tr>
+<tr><td class='num'>19</td><td>Sources and uses of funds</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'>-2.0</td><td>net premium $53,981,616; project fund $1,511,723,255; reserve fund $95,237,010; capitalized interest $167,667,053; refunding $27,184,375; repay notes $196,727,060</td><td class='num pg'>47</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Credit</td></tr>
+<tr><td class='num'>20</td><td>Rate covenant / coverage requirement</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'>-4.0</td><td>Coverage requirement 1.10x rising to 1.25x</td><td class='num pg'>40</td></tr>
+<tr><td class='num'>21</td><td>Historical debt service coverage</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'>+8.0</td><td>Reported senior-lien coverage 1.01x-1.10x over 10 periods (most recent 1.10x)</td><td class='num pg'>242</td></tr>
+<tr><td class='num'>22</td><td>Airline use and lease agreements (residual)</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'>-3.0</td><td>Airline use and lease agreements in place; residual / cost-recovery rate setting</td><td class='num pg'>11</td></tr>
+<tr><td class='num'>23</td><td>Airline / customer concentration</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>+12.0</td><td>United Airlines 45.0%; American Airlines 35.5% (top 2 combined = 80.5% as disclosed)</td><td class='num pg'>17</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Demand</td></tr>
+<tr><td class='num'>24</td><td>Passenger traffic and growth</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'>-5.0</td><td>39.8M enplaned passengers in 2017; CAGR 1.8% (2008-2017); originating (O&amp;D) share 54.4%</td><td class='num pg'>53</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Credit</td></tr>
+<tr><td class='num'>25</td><td>Airline cost per enplaned passenger (CPE)</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'>-1.5</td><td>$16.63 per enplaned passenger</td><td class='num pg'>251</td></tr>
+<tr><td class='num'>26</td><td>Leverage (debt per enplanement)</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'>+3.0</td><td>Debt per enplanement $217 (from $167 over 10 years)</td><td class='num pg'>256</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Supply</td></tr>
+<tr><td class='num'>27</td><td>Future capital programme / planned issuance</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>+5.0</td><td>Capital programme $11.0B, $9.4B remaining to be funded</td><td class='num pg'>289</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Disclosure</td></tr>
+<tr><td class='num'>28</td><td>Continuing disclosure record</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'>+1.0</td><td>2 reference(s) to late or missed filings</td><td class='num pg'>107</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Credit</td></tr>
+<tr><td class='num'>29</td><td>Related-government pension / fiscal stress</td><td><span class='tag neg'>▼ more negative</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>+4.0</td><td>Parent-government pension stress disclosed</td><td class='num pg'>85</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Distribution</td></tr>
+<tr><td class='num'>30</td><td>Global clearance (DTC / Euroclear / ISIN)</td><td><span class='tag pos'>▲ more positive</span></td><td><span class='tag pos'>▲ more positive</span></td><td class='num'>-1.0</td><td>Book-entry via DTC, Euroclear, Clearstream; ISINs on 34 of 34 CUSIPs</td><td class='num pg'>20</td></tr>
+<tr class='cat'><td></td><td colspan='6'>Timing</td></tr>
+<tr><td class='num'>31</td><td>Pricing and delivery dates</td><td><span class='tag neu'>● neutral</span></td><td><span class='tag neu'>● neutral</span></td><td class='num'></td><td>OS dated 2018-12-04; delivery on or about 2018-12-12; first coupon 2019-07-01</td><td class='num pg'>1</td></tr>
+</tbody></table>
+<h3>Why each indicator reads the way it does</h3>
+<details><summary>1. Total par amount &mdash; $2,012,880,000 across 3 series, 34 CUSIPs</summary>
+<p><strong>Hypothesis:</strong> Larger size -&gt; lower yield, higher volume</p>
+<p><strong>Price (more positive):</strong> Large, benchmark-size deals usually carry a smaller liquidity premium, so they price tighter than small issues of similar credit.</p>
+<p><strong>Volume (more positive):</strong> Bigger issues spread across more holders and dealers, so more secondary trading; size is one of the strongest predictors of muni trade frequency.</p>
+<p class='quote'>PDF p.1: &ldquo;...ion and APPENDIX F for the form of opinions to be delivered by Co-Bond Counsel. $2,012,880,000 CIty of CHICAGo CHICAGo o&#x27;HAre INterNAtIoNAl AIrport General airport Senior lie...&rdquo;</p>
+</details>
+<details><summary>2. AMT series present &mdash; 2018A: $600,785,000 (29.8% of par)</summary>
+<p><strong>Hypothesis:</strong> AMT -&gt; higher yield, lower retail volume</p>
+<p><strong>Price (more negative):</strong> AMT bonds have to pay more yield because the buyer base excludes investors subject to the alternative minimum tax.</p>
+<p><strong>Volume (more negative):</strong> Fewer buyers (individuals subject to AMT avoid it; some funds restrict it), so retail trading is likely thinner than in non-AMT bonds.</p>
+<p class='quote'>PDF p.1: &ldquo;...nterest on the 2018A Senior Lien Bonds (A) is excluded from the gross income of the owners thereof for U.S. federal income tax purposes and (B) is an item of tax preference for purposes of individual minimum taxable income for purposes of individual alternative minimum tax, and (ii) interest on the 2018B Senior Lien Bond...&rdquo;</p>
+</details>
+<details><summary>3. Non-AMT tax-exempt series present &mdash; 2018B: $612,095,000 (30.4% of par)</summary>
+<p><strong>Hypothesis:</strong> Non-AMT -&gt; lowest yield, highest retail volume</p>
+<p><strong>Price (more positive):</strong> Broadest tax-exempt buyer base, so lowest yields of the series at comparable maturities.</p>
+<p><strong>Volume (more positive):</strong> Appeals to retail and muni funds, so likely the most frequent odd-lot trading.</p>
+<p class='quote'>PDF p.1: &ldquo;...) interest on the 2018B Senior Lien Bonds (A) is excluded from the gross income of the owners thereof for U.S. federal income tax purposes and (B) is not a specific item of tax preference for purposes of the federal alternative minimum tax imposed on individuals. Interest on the Bonds is not exempt from present State of Illinois income...&rdquo;</p>
+</details>
+<details><summary>4. Taxable series present &mdash; 2018C: $800,000,000 (39.7% of par)</summary>
+<p><strong>Hypothesis:</strong> Taxable -&gt; Treasury-linked pricing, block-size trades</p>
+<p><strong>Price (neutral):</strong> Priced as a spread to Treasuries/corporates rather than the muni curve, so it moves with the taxable market.</p>
+<p><strong>Volume (more negative):</strong> Draws non-traditional buyers (insurers, pensions, foreign investors), so likely fewer but larger institutional block trades.</p>
+<p class='quote'>PDF p.1: &ldquo;...Interest on the Bonds is not exempt from present State of Illinois income taxes. Co-Bond Counsel observe that interest on the 2018C Senior Lien Bonds is not excluded from gross income for federal income tax purposes under Section 103 of the Internal Revenue Code. See &quot;TAX MATTERS&quot; herein for a more complete discussion and APPENDIX...&rdquo;</p>
+</details>
+<details><summary>5. In-state income tax treatment &mdash; Interest is NOT exempt from Illinois income tax</summary>
+<p><strong>Hypothesis:</strong> Not state-exempt -&gt; higher yield, lower in-state retail volume</p>
+<p><strong>Price (more negative):</strong> Losing the usual in-state tax advantage means local investors may need a higher yield.</p>
+<p><strong>Volume (more negative):</strong> Less of the home-state retail demand that normally drives muni trading.</p>
+<p class='quote'>PDF p.1: &ldquo;...es and (B) is not a specific item of tax preference for purposes of the federal alternative minimum tax imposed on individuals. Interest on the Bonds is not exempt from present State of Illinois income taxes. Co-Bond Counsel observe that interest on the 2018C Senior Lien Bonds is not excluded from gross income for federal income tax purposes under Secti...&rdquo;</p>
+</details>
+<details><summary>6. Type of pledge &mdash; Revenue bond - limited obligation; issuer taxing power NOT pledged (sector: airport)</summary>
+<p><strong>Hypothesis:</strong> Revenue bond -&gt; higher yield, event-driven volume</p>
+<p><strong>Price (more negative):</strong> Revenue bonds typically yield more than general obligation bonds; credit depends on the enterprise rather than taxing power.</p>
+<p><strong>Volume (more positive):</strong> Trades react to news about the pledged enterprise (traffic, airline health, utility demand).</p>
+<p class='quote'>PDF p.1: &ldquo;...may be outstanding from time to time, as more fully described herein. See &quot;tHe 2018 seNIor lIeN BoNDs&quot; and &quot;seCurIty for tHe 2018 seNIor lIeN BoNDs.&quot; Neither the faith and credit nor the taxing power of the City, the State of Illinois or any political subdivision of the State of Illinois will be pledged to the payment of the principal of or intere...&rdquo;</p>
+</details>
+<details><summary>7. Lien position and parity debt outstanding &mdash; Senior lien; parity debt outstanding $7,309,740,000</summary>
+<p><strong>Hypothesis:</strong> More comparables -&gt; more accurate pricing, higher liquidity</p>
+<p><strong>Price (more positive):</strong> A large family of same-credit bonds gives many secondary-market comparables, which supports price discovery and tighter pricing.</p>
+<p><strong>Volume (more positive):</strong> A well-known, heavily issued credit has many dealers making markets, so it trades more readily.</p>
+<p class='quote'>PDF p.67: &ldquo;...he City. See als o APPENDIX D - &quot;AUDITED FINANCIAL STATEMENTS-Note 4.&quot; AIRPORT OBLIGATIONS Outstanding Senior Lien Bonds. The City has issued and has outstanding Senior Lien Bonds (including the Third Lien Bonds issued prior to 2012) in the ou tstanding aggregate principal amount of $7,309,740,000 (which amount inc ludes the Refunded Bonds anticipated to be refunded with proceeds of the 2018A Senior Lien Bonds). The 2018 Senior Lien Bonds are s...&rdquo;</p>
+</details>
+<details><summary>8. Underlying ratings &mdash; S&amp;P A (stable); Fitch A (stable); KBRA A+ (stable); no rating from Moody&#x27;s</summary>
+<p><strong>Hypothesis:</strong> Higher rating -&gt; lower yield; rating actions -&gt; volume spikes</p>
+<p><strong>Price (more positive):</strong> Ratings are the main driver of credit spread. A missing major agency can exclude rating-constrained buyers.</p>
+<p><strong>Volume (more positive):</strong> Rating changes or outlook changes often trigger bursts of trading.</p>
+<p class='quote'>PDF p.108: &ldquo;The 2018 Senior Lien Bonds have been assigned the ratings of &quot;A &quot; (stable outlook) by S&amp;P Global Ratings, &quot;A&quot; (stable outlo ok) by Fitch Ratings and &quot;A+&quot; (stable outlook) by Kroll Bond Rating Agency. The 2018A Insured Bonds have been assigned the rating o f &quot; A A &quot; ( s t a b l e o u t l o o k ) b y S &amp;...&rdquo;</p>
+</details>
+<details><summary>9. Bond insurance &mdash; 2 insured CUSIP(s) (AGM, BAM), $186,095,000 = 9.2% of par</summary>
+<p><strong>Hypothesis:</strong> Insured -&gt; lower yield, more retail trades</p>
+<p><strong>Price (more positive):</strong> Insurance lifts the rating, which should lower the yield versus uninsured bonds of the same credit.</p>
+<p><strong>Volume (more positive):</strong> Insured bonds are favoured by retail buyers, so they may trade more often in small lots.</p>
+<p class='quote'>PDF p.2: &ldquo;...UE REFUNDING BONDS, SERIES 2018A (AMT) ___________________ † Priced to the January 1, 2029 optional redemption date. †† Maturity insured by municipal bond insurance policy issued by Build America Mutual Assurance Company. + CUSIP® is a registered trademark of the American Bankers Association. CUSIP and ISIN data...&rdquo;</p>
+</details>
+<details><summary>10. Premium vs. discount coupons &mdash; coupons 4%, 4.375%, 4.472%, 4.572%, 5%; prices 95.963-113.616; 4 discount / 28 premium CUSIPs (22.1% of par at a discount)</summary>
+<p><strong>Hypothesis:</strong> Discount coupon -&gt; higher yield, lower liquidity in rising rates</p>
+<p><strong>Price (neutral):</strong> Discount bonds risk falling below the tax de minimis threshold when rates rise, so they carry wider yields.</p>
+<p><strong>Volume (neutral):</strong> Discount bonds can become hard to sell after rate rises; transaction costs as a percent of price rise when prices fall.</p>
+</details>
+<details><summary>11. Optional par call &mdash; 37.5% of par priced to the Jan 1, 2029 call date; 18 of 34 CUSIPs</summary>
+<p><strong>Hypothesis:</strong> Callable -&gt; higher yield vs. non-call; volume rises near the call date</p>
+<p><strong>Price (neutral):</strong> Premium callable bonds are priced to the call date, creating negative convexity; the yield-to-worst switches as rates move.</p>
+<p><strong>Volume (neutral):</strong> Trading tends to rise near the call date and around refunding announcements. CUSIPs change if bonds are partially refunded.</p>
+<p class='quote'>PDF p.2: &ldquo;...$600,785,000 GENERAL AIRPORT SENIOR LIEN REVENUE AND REVENUE REFUNDING BONDS, SERIES 2018A (AMT) ___________________ † Priced to the January 1, 2029 optional redemption date. †† Maturity insured by municipal bond insurance policy issued by Build America Mutual Assurance Company. + CUSIP® is a registered trademark of...&rdquo;</p>
+</details>
+<details><summary>12. Make-whole call &mdash; Make-whole call present at Treasury + 25 bp</summary>
+<p><strong>Hypothesis:</strong> Small call premium</p>
+<p><strong>Price (more positive):</strong> A make-whole call protects investors, so there is little call-risk premium in the yield.</p>
+<p><strong>Volume (neutral):</strong> Little call-driven trading.</p>
+<p class='quote'>PDF p.21: &ldquo;...e on which the 2018C Senior Lien Bonds are to be redeemed on a se mi-annual basis, assuming a 360-day year consisting of twelve 30-day months, at the Treasury Rate ( as defined below) plus 25 basis points, plus, in each case, accrued and unpaid interest on the 2018C Se nior Lien Bonds to be redeemed to but not including the redemption date. &quot;Treasury R...&rdquo;</p>
+</details>
+<details><summary>13. Sinking-fund term bonds &mdash; 10 term bond(s), $1,781,155,000 = 88.5% of par; mandatory sinking fund redemption described</summary>
+<p><strong>Hypothesis:</strong> Shorter average life -&gt; lower duration risk</p>
+<p><strong>Price (more positive):</strong> The average life of a sinking-fund term bond is shorter than its stated maturity, so it should be priced off average life.</p>
+<p><strong>Volume (more positive):</strong> Large term bonds are the institutional trading vehicles of the deal.</p>
+<p class='quote'>PDF p.21: &ldquo;...Trustee most nearly equal to the period from the redemption date to the maturity date of such Series 2018C Senior Lien Bond, taking into account any Sinking Fund Payments for such 2018C Senior Lien Bonds)) maturing immediately preceding and succeeding the Make Whole Pe riod or (ii) if the period from the redemption da...&rdquo;</p>
+</details>
+<details><summary>14. Size distribution by CUSIP &mdash; CUSIP par $655,000 to $400,000,000; median $24,820,000; 15 CUSIPs under $5M; 88.5% of par in CUSIPs &gt;= $50M</summary>
+<p><strong>Hypothesis:</strong> Larger CUSIP -&gt; more trades, tighter bid/ask</p>
+<p><strong>Price (more positive):</strong> Small serial CUSIPs carry larger liquidity premiums when they are resold.</p>
+<p><strong>Volume (more positive):</strong> Small CUSIPs trade rarely and in odd lots, which costs materially more than block trades. Large CUSIPs trade more often.</p>
+</details>
+<details><summary>15. Reoffering yield range &mdash; 2.290% to 4.572%; par-weighted 4.233%</summary>
+<p><strong>Hypothesis:</strong> Issue spread -&gt; future spread</p>
+<p><strong>Price (neutral):</strong> The initial yield is the baseline for secondary pricing. The spread to the AAA benchmark at issue measures the credit and liquidity premium.</p>
+<p><strong>Volume (neutral):</strong> A big gap between the initial and later trade prices often brings heavy trading in the first days after issue.</p>
+</details>
+<details><summary>16. Minimum denomination &mdash; Integral multiples of $5,000</summary>
+<p><strong>Hypothesis:</strong> More retail trades</p>
+<p><strong>Price (neutral):</strong> A standard $5,000 minimum has no direct price effect.</p>
+<p><strong>Volume (more positive):</strong> A low minimum lets retail investors buy, so there are more small trades (at higher per-trade cost).</p>
+<p class='quote'>PDF p.24: &ldquo;...ond receives the notice. 10 If a 2018 Senior Lien Bond is of a denomination larger than $5, 000, all or a portion of such 2018 Senior Lien Bond (in a denomination of $5,000 or any integral m ultiple thereof) may be redeemed, but such 2018 Senior Lien Bond shall be redeemed only in a principa l amount equal to $5,000 or a...&rdquo;</p>
+</details>
+<details><summary>17. Underwriting syndicate and discount &mdash; senior manager J.P. Morgan; 23 firms in the syndicate; underwriters&#x27; discount $11,542,253 ($5.73 per $1,000)</summary>
+<p><strong>Hypothesis:</strong> More dealers -&gt; more secondary trading</p>
+<p><strong>Price (more positive):</strong> The spread paid to underwriters reflects how hard the deal was to sell; a wider spread suggests weaker demand.</p>
+<p><strong>Volume (more positive):</strong> A larger syndicate means more dealers holding and making markets in the bonds.</p>
+<p class='quote'>PDF p.102: &ldquo;...purchased. The Underwriters have agreed to purchase the 2018 Senior Lien Bonds 88 at an aggregate purchase price of $2,055,319, 362.49 (reflecting an underwriters&#x27; discount of $11,542,253.41 and net original issue premium of $53,981,615.90). The Underwriters reserve the right to join with dealers and oth er underwriters in offering the 20...&rdquo;</p>
+</details>
+<details><summary>18. Retail distribution agreements &mdash; Retail distribution agreements present; platforms: Charles Schwab, Commonwealth Financial, GMS Group, Janney, LPL Financial, Raymond James, Rockfleet, TD Ameritrade</summary>
+<p><strong>Hypothesis:</strong> More retail -&gt; higher trade count</p>
+<p><strong>Price (more positive):</strong> Broad retail placement can support tighter initial pricing.</p>
+<p><strong>Volume (more positive):</strong> Retail holders trade in small lots, so expect a higher trade count with lower average size.</p>
+<p class='quote'>PDF p.102: &ldquo;...o negotiated dealer agreements (each, a &quot;Dealer Agreement&quot;) with each of Cha rles Schwab &amp; Co., Inc. (&quot;CS&amp;Co.&quot;) and LPL Financial LLC (&quot;LPL&quot;) for the retail distribution of ce rtain securities offerings at the original issue prices. Pursuant to each Dealer Agreement, each of CS&amp;Co . and LPL may purchase 2018 Senior Li...&rdquo;</p>
+</details>
+<details><summary>19. Sources and uses of funds &mdash; net premium $53,981,616; project fund $1,511,723,255; reserve fund $95,237,010; capitalized interest $167,667,053; refunding $27,184,375; repay notes $196,727,060</summary>
+<p><strong>Hypothesis:</strong> Reserve / capitalized interest -&gt; modestly lower risk</p>
+<p><strong>Price (more positive):</strong> New-money construction carries build risk; a debt service reserve and capitalized interest cushion early debt service.</p>
+<p><strong>Volume (neutral):</strong> Neutral for volume; refunded portions retire older CUSIPs.</p>
+<p class='quote'>PDF p.47: &ldquo;...,565,192.55 $800,000,000.00 $2,068,420,163.20 USES OF FUNDS Deposit to Project Account $326,024,375.92 $496,167,268.52 $689,531,610.57 $1,511,723,255.01 Deposit to Common Debt Service Reserve Sub-Fund 28,812,457.2...&rdquo;</p>
+</details>
+<details><summary>20. Rate covenant / coverage requirement &mdash; Coverage requirement 1.10x rising to 1.25x</summary>
+<p><strong>Hypothesis:</strong> Higher covenant -&gt; lower yield</p>
+<p><strong>Price (more positive):</strong> A stronger rate covenant supports credit quality by requiring rates sufficient to cover debt service.</p>
+<p><strong>Volume (neutral):</strong> A covenant breach would trigger a disclosure event and heavy trading.</p>
+<p class='quote'>PDF p.40: &ldquo;...ed by Landed Weight, Ter minal Fees, or Airport Fee and Charges. 26 Coverage Requirement Debt Service coverage on Senior Lien Obligations increases incrementally by 0.05 annually, from current 1.10x coverage to 1.25x coverage by 2021 and subsequent years. For a more complete summary of the Airline Use and Lease Agreem ent see APPENDIX C - &quot;SUMMARY OF CERTAIN PROVISIONS OF THE AIRLINE USE AND L...&rdquo;</p>
+</details>
+<details><summary>21. Historical debt service coverage &mdash; Reported senior-lien coverage 1.01x-1.10x over 10 periods (most recent 1.10x)</summary>
+<p><strong>Hypothesis:</strong> Low coverage -&gt; higher yield</p>
+<p><strong>Price (more negative):</strong> Thin realised coverage suggests a wider spread; the credit leans on rate-setting agreements rather than a cushion.</p>
+<p><strong>Volume (neutral):</strong> Coverage trends in annual filings act as a trading trigger.</p>
+<p class='quote'>PDF p.242: &ldquo;...44,954 $ 853,216 $ 989,929 $ 1,010,311 $ 1,130,225 $ 1,183,777 $ COVERAGE REQUIRED PER MASTER INDENTURE-Senior lien (7) - $ - $ - $ - $ 804,237 $ 825,116 $ 985,375 $ 981,095 $ 1,091,007 $ 1,126,312 $ COVERAGE RATIO 1.05 1.01 1.01 1.10 1.05 1.10 1.10 1.10 1.10 1.10 (1) Average annual compound growth rate for 2008-2017 for total operating revenues is 4.0%. (2) Salaries and wages includes charges for pension, health care and other employee benefits. (3) Average an...&rdquo;</p>
+</details>
+<details><summary>22. Airline use and lease agreements (residual) &mdash; Airline use and lease agreements in place; residual / cost-recovery rate setting</summary>
+<p><strong>Hypothesis:</strong> Stable -&gt; lower yield</p>
+<p><strong>Price (more positive):</strong> Residual-style agreements make the airlines responsible for shortfalls, which supports credit.</p>
+<p><strong>Volume (neutral):</strong> Lowers event risk, so steadier trading.</p>
+<p class='quote'>PDF p.11: &ldquo;................ 23 Issuance of Additional Senior Lien Bonds ........................................................................................ 23 Airline Use and Lease Agreements ................................................................................................... 24 Bond Insurance .................................&rdquo;</p>
+</details>
+<details><summary>23. Airline / customer concentration &mdash; United Airlines 45.0%; American Airlines 35.5% (top 2 combined = 80.5% as disclosed)</summary>
+<p><strong>Hypothesis:</strong> Concentration -&gt; higher yield, event volume</p>
+<p><strong>Price (more negative):</strong> Heavy exposure to two carriers means their credit health feeds directly into the bonds&#x27; spread.</p>
+<p><strong>Volume (more positive):</strong> Airline credit events trigger trading spikes.</p>
+<p class='quote'>PDF p.17: &ldquo;...a h u b a t O &#x27; H a r e . U n i t e d A i r l i n e s (including its regional affiliates) accounted for 45.0 percent of the enplaned passengers at O&#x27;Hare as of December 31, 2017. American Airlines (including its regional a ffiliates) accounted for 35.5 percent of the enplaned passengers at O&#x27;Hare as of December 31, 2017. For additional information regarding O&#x27;Hare, see &quot; CHICAGO O&#x27;HARE INTERNATIONAL AIRPORT,&quot; &quot; CERTAIN INVESTMENT CONSID...&rdquo;</p>
+</details>
+<details><summary>24. Passenger traffic and growth &mdash; 39.8M enplaned passengers in 2017; CAGR 1.8% (2008-2017); originating (O&amp;D) share 54.4%</summary>
+<p><strong>Hypothesis:</strong> Higher growth -&gt; lower yield</p>
+<p><strong>Price (more positive):</strong> Growing traffic and a strong local origin-and-destination base support revenues and tighter spreads.</p>
+<p><strong>Volume (neutral):</strong> Traffic shocks (pandemic, recession) drive repricing and volume.</p>
+<p class='quote'>PDF p.53: &ldquo;...AT O&#x27;HARE The table on the following page shows the total enplaned passen ger activity for a 10-year period from 2008 through 2017. Total e nplaned passengers at O&#x27;Hare re ached a record high of approximately 39.8 million total enplaned passengers in 2017 and increased significantly from a low in 2009 of 32.0 million total enplaned passengers. The decreases in total enpl aned passengers in 2009 (as compared to prior years), which w...&rdquo;</p>
+</details>
+<details><summary>25. Airline cost per enplaned passenger (CPE) &mdash; $16.63 per enplaned passenger</summary>
+<p><strong>Hypothesis:</strong> Higher CPE -&gt; higher yield</p>
+<p><strong>Price (more positive):</strong> A low CPE means the airport is cost-competitive and has room to raise charges; a rising CPE from the capital programme is a risk.</p>
+<p><strong>Volume (neutral):</strong> Neutral for volume.</p>
+<p class='quote'>PDF p.251: &ldquo;...) (290,453) PFC revenue applied to eligible debt service (5,348) Other - Net airline requirement (4) 662,051 Enplaned passengers 39,815,888 Cost per enplaned passenger 16.63$ (1) This analysis excludes the Land Support Cost Revenue Center, Airport Development Fund, Emergency Reserve Fund and PFC Fund. (2) Increm...&rdquo;</p>
+</details>
+<details><summary>26. Leverage (debt per enplanement) &mdash; Debt per enplanement $217 (from $167 over 10 years)</summary>
+<p><strong>Hypothesis:</strong> Higher leverage -&gt; higher yield</p>
+<p><strong>Price (more negative):</strong> Rising leverage per passenger widens spreads.</p>
+<p><strong>Volume (neutral):</strong> Neutral for volume.</p>
+<p class='quote'>PDF p.256: &ldquo;...7,578 $ 34,952,762 $ 38,395,905 $ 38,872,669 $ 39,815,888 $ Debt per enplanement 167$ 184 $ 198 $ 223 $ 215 $ 230 $ 215 $ 194 $ 187 $ 217 $ - 89 - CITY OF CHICAGO, ILLINOIS CHICAGO O&#x27;HARE INTERNATION...&rdquo;</p>
+</details>
+<details><summary>27. Future capital programme / planned issuance &mdash; Capital programme $11.0B, $9.4B remaining to be funded</summary>
+<p><strong>Hypothesis:</strong> More supply -&gt; wider spreads, more trading</p>
+<p><strong>Price (more negative):</strong> Heavy future borrowing by the same credit pressures spreads and raises leverage.</p>
+<p><strong>Volume (more positive):</strong> New deals create comparable bonds and cause portfolio swaps, lifting secondary activity around each new sale.</p>
+<p class='quote'>PDF p.289: &ldquo;....0 billion $1.6 billion $9.4 billion NOTE: Totals may not add due to rounding. SOURCE: City of Chicago Department of Aviation, June 2018; JP Morgan (escalation), October 2018. The total Airport Capital Program anticipated to be undertaken during the Projection Period totals approximately $11.0 billion (in escalated dollars), comprised of approximately $1.7 billion of Remaining OMP Airfield Projects (of which approximately $1.4 billion has previously been funded), approximately...&rdquo;</p>
+</details>
+<details><summary>28. Continuing disclosure record &mdash; 2 reference(s) to late or missed filings</summary>
+<p><strong>Hypothesis:</strong> Late filings -&gt; small yield premium</p>
+<p><strong>Price (more negative):</strong> A weaker disclosure track record can add a risk premium.</p>
+<p><strong>Volume (neutral):</strong> Delayed information means trading catches up when news is finally filed.</p>
+<p class='quote'>PDF p.107: &ldquo;...e Rating Agencies with respect to these insurers were not filed. The City made filings with EMMA on June 3, 2014 and August 22, 2014 with respect to these rating changes. The City failed to file timely event notices with respect to ce rtain rating changes affecting the City&#x27;s bonds subject to the Rule and for which the City is an &quot;obligated person&quot; u n d e r t h e R u l e...&rdquo;</p>
+</details>
+<details><summary>29. Related-government pension / fiscal stress &mdash; Parent-government pension stress disclosed</summary>
+<p><strong>Hypothesis:</strong> Related-government stress -&gt; wider spreads</p>
+<p><strong>Price (more negative):</strong> Headline risk from the parent government&#x27;s finances can spill over, even where the enterprise revenues are legally separate.</p>
+<p><strong>Volume (more positive):</strong> Parent downgrade news may spark trading across all of the issuer&#x27;s CUSIPs.</p>
+<p class='quote'>PDF p.85: &ldquo;...d as information regarding certain factors that could im pact the level of enplaned passenger traffic and aviation activity at O&#x27;Hare. Unfunded Pensions. The Retirement Funds have significant unfunded liabilities an d low funding ratios. The City&#x27;s contributions to the Retirement Funds in ac cordance with the Pension Code have not been sufficient, when combined with employee co...&rdquo;</p>
+</details>
+<details><summary>30. Global clearance (DTC / Euroclear / ISIN) &mdash; Book-entry via DTC, Euroclear, Clearstream; ISINs on 34 of 34 CUSIPs</summary>
+<p><strong>Hypothesis:</strong> More buyers -&gt; tighter pricing</p>
+<p><strong>Price (more positive):</strong> A wider investor base, especially for a taxable series, supports tighter pricing.</p>
+<p><strong>Volume (more positive):</strong> Foreign institutional access supports block trading.</p>
+<p class='quote'>PDF p.20: &ldquo;...such 2018 Senior Lien Bonds. Beneficial interests in the 2018 Senior Lien Bonds may be held through DTC, Clearstream Banking, S.A (&quot;Clearstream&quot;) or Euroclear Bank S.A./N.V. (&quot;Euro clear&quot;), directly as a participant or indirectly through organizations that are participants in such system. See APPENDIX G - &quot;...&rdquo;</p>
+</details>
+<details><summary>31. Pricing and delivery dates &mdash; OS dated 2018-12-04; delivery on or about 2018-12-12; first coupon 2019-07-01</summary>
+<p><strong>Hypothesis:</strong> Context variable</p>
+<p><strong>Price (neutral):</strong> Market conditions on the pricing date (rate levels, fund flows) set the starting point for every maturity.</p>
+<p><strong>Volume (neutral):</strong> Year-end issuance often coincides with lower dealer balance-sheet capacity.</p>
+<p class='quote'>PDF p.1: &ldquo;...osure Counsel to the City. Certain legal matters will be passed upon for the Underwriters by McGuireWoods LLP, Chicago, Illinois. It is expected that delivery of the 2018 Senior Lien Bonds in book-entry form will be made through the facilities of DTC on or about December 12, 2018. J.p. Morgan Cabrera Capital Markets, llC rBC Capital Markets, llC rice financial products Company uBs financial services Inc. Academy securities BAI...&rdquo;</p>
+</details>
+<h2>Price prediction</h2>
+<div class='note'>Benchmarks: AAA MMD (approx. snapshot, Dec 2018) (tax-exempt) and US Treasury (approx. snapshot, Dec 2018) (taxable).
+ AMT penalty of 21.7 bp measured from this issue's own pricing by comparing matching maturities across the AMT and non-AMT series.
+ Calibrated to the statement's reoffering yields: spread level -13.75 bp, tenor slope 1.37 bp/yr, discount penalty 13.52 bp/pt, taxable level -36.45 bp &mdash; mean absolute error 4.09 bp, worst 14.3 bp.
+</div>
+<table><thead><tr><th>CUSIP</th><th>Series</th><th class='num'>Maturity</th><th class='num'>Coupon</th><th class='num'>Par</th><th class='num'>OS price</th><th class='num'>Fair price</th><th class='num'>Bid</th><th class='num'>Ask</th><th class='num'>Fair yield</th><th class='num'>Cost bp</th><th class='num'>Residual</th></tr></thead><tbody>
+<tr><td>167593H88</td><td>2018A</td><td class='num'>2020</td><td class='num'>5.000%</td><td class='num'>$5.1M</td><td class='num'>102.801</td><td class='num'><strong>102.715</strong></td><td class='num'>102.413</td><td class='num'>103.018</td><td class='num'>2.372%</td><td class='num'>59</td><td class='num'><span class='tag neg'>+8.2</span></td></tr>
+<tr><td>167593H96</td><td>2018A</td><td class='num'>2021</td><td class='num'>5.000%</td><td class='num'>$655.0K</td><td class='num'>105.073</td><td class='num'><strong>104.780</strong></td><td class='num'>104.292</td><td class='num'>105.268</td><td class='num'>2.593%</td><td class='num'>93</td><td class='num'><span class='tag neg'>+14.3</span></td></tr>
+<tr><td>167593J29</td><td>2018A</td><td class='num'>2022</td><td class='num'>5.000%</td><td class='num'>$695.0K</td><td class='num'>106.998</td><td class='num'><strong>106.741</strong></td><td class='num'>106.253</td><td class='num'>107.229</td><td class='num'>2.685%</td><td class='num'>91</td><td class='num'><span class='tag neg'>+8.5</span></td></tr>
+<tr><td>167593J37</td><td>2018A</td><td class='num'>2023</td><td class='num'>5.000%</td><td class='num'>$730.0K</td><td class='num'>108.691</td><td class='num'><strong>108.426</strong></td><td class='num'>107.938</td><td class='num'>108.914</td><td class='num'>2.786%</td><td class='num'>90</td><td class='num'><span class='tag neg'>+6.6</span></td></tr>
+<tr><td>167593J45</td><td>2018A</td><td class='num'>2024</td><td class='num'>5.000%</td><td class='num'>$770.0K</td><td class='num'>110.098</td><td class='num'><strong>109.861</strong></td><td class='num'>109.373</td><td class='num'>110.349</td><td class='num'>2.888%</td><td class='num'>89</td><td class='num'><span class='tag neg'>+4.8</span></td></tr>
+<tr><td>167593J52</td><td>2018A</td><td class='num'>2025</td><td class='num'>5.000%</td><td class='num'>$805.0K</td><td class='num'>111.227</td><td class='num'><strong>111.021</strong></td><td class='num'>110.533</td><td class='num'>111.509</td><td class='num'>2.995%</td><td class='num'>88</td><td class='num'><span class='tag neg'>+3.5</span></td></tr>
+<tr><td>167593J60</td><td>2018A</td><td class='num'>2026</td><td class='num'>5.000%</td><td class='num'>$845.0K</td><td class='num'>112.153</td><td class='num'><strong>111.947</strong></td><td class='num'>111.459</td><td class='num'>112.435</td><td class='num'>3.101%</td><td class='num'>87</td><td class='num'><span class='tag neg'>+3.1</span></td></tr>
+<tr><td>167593J78</td><td>2018A</td><td class='num'>2027</td><td class='num'>5.000%</td><td class='num'>$890.0K</td><td class='num'>112.838</td><td class='num'><strong>112.796</strong></td><td class='num'>112.308</td><td class='num'>113.284</td><td class='num'>3.186%</td><td class='num'>86</td><td class='num'><span class='tag neg'>+0.6</span></td></tr>
+<tr><td>167593J86</td><td>2018A</td><td class='num'>2028</td><td class='num'>5.000%</td><td class='num'>$940.0K</td><td class='num'>113.292</td><td class='num'><strong>113.456</strong></td><td class='num'>112.968</td><td class='num'>113.944</td><td class='num'>3.270%</td><td class='num'>86</td><td class='num'><span class='tag pos'>-2.0</span></td></tr>
+<tr><td>167593J94</td><td>2018A</td><td class='num'>2029</td><td class='num'>5.000%</td><td class='num'>$975.0K</td><td class='num'>113.616</td><td class='num'><strong>113.936</strong></td><td class='num'>113.448</td><td class='num'>114.424</td><td class='num'>3.355%</td><td class='num'>86</td><td class='num'><span class='tag pos'>-3.5</span></td></tr>
+<tr><td>167593K27</td><td>2018A</td><td class='num'>2030</td><td class='num'>5.000%</td><td class='num'>$1.0M</td><td class='num'>112.889</td><td class='num'><strong>112.793</strong></td><td class='num'>112.305</td><td class='num'>113.281</td><td class='num'>3.481%</td><td class='num'>86</td><td class='num'><span class='tag neg'>+1.1</span></td></tr>
+<tr><td>167593K35</td><td>2018A</td><td class='num'>2031</td><td class='num'>5.000%</td><td class='num'>$1.1M</td><td class='num'>112.347</td><td class='num'><strong>112.202</strong></td><td class='num'>111.714</td><td class='num'>112.690</td><td class='num'>3.546%</td><td class='num'>87</td><td class='num'><span class='tag neg'>+1.6</span></td></tr>
+<tr><td>167593K43</td><td>2018A</td><td class='num'>2032</td><td class='num'>5.000%</td><td class='num'>$1.1M</td><td class='num'>111.719</td><td class='num'><strong>111.613</strong></td><td class='num'>111.125</td><td class='num'>112.101</td><td class='num'>3.612%</td><td class='num'>87</td><td class='num'><span class='tag neg'>+1.2</span></td></tr>
+<tr><td>167593K50</td><td>2018A</td><td class='num'>2033</td><td class='num'>5.000%</td><td class='num'>$1.2M</td><td class='num'>111.183</td><td class='num'><strong>111.027</strong></td><td class='num'>110.539</td><td class='num'>111.515</td><td class='num'>3.678%</td><td class='num'>88</td><td class='num'><span class='tag neg'>+1.8</span></td></tr>
+<tr><td>167593K68</td><td>2018A</td><td class='num'>2034</td><td class='num'>5.000%</td><td class='num'>$1.2M</td><td class='num'>110.651</td><td class='num'><strong>110.445</strong></td><td class='num'>109.957</td><td class='num'>110.933</td><td class='num'>3.743%</td><td class='num'>88</td><td class='num'><span class='tag neg'>+2.3</span></td></tr>
+<tr><td>167593K76</td><td>2018A</td><td class='num'>2035</td><td class='num'>5.000%</td><td class='num'>$1.3M</td><td class='num'>110.122</td><td class='num'><strong>110.061</strong></td><td class='num'>109.573</td><td class='num'>110.549</td><td class='num'>3.787%</td><td class='num'>89</td><td class='num'><span class='tag neg'>+0.7</span></td></tr>
+<tr><td>167593K84</td><td>2018A</td><td class='num'>2036</td><td class='num'>5.000%</td><td class='num'>$25.1M</td><td class='num'>110.386</td><td class='num'><strong>110.681</strong></td><td class='num'>110.379</td><td class='num'>110.984</td><td class='num'>3.717%</td><td class='num'>55</td><td class='num'><span class='tag pos'>-3.3</span></td></tr>
+<tr><td>167593K92</td><td>2018A</td><td class='num'>2037</td><td class='num'>5.000%</td><td class='num'>$26.4M</td><td class='num'>109.946</td><td class='num'><strong>110.277</strong></td><td class='num'>109.975</td><td class='num'>110.580</td><td class='num'>3.762%</td><td class='num'>55</td><td class='num'><span class='tag pos'>-3.8</span></td></tr>
+<tr><td>167593L26</td><td>2018A</td><td class='num'>2038</td><td class='num'>5.000%</td><td class='num'>$27.7M</td><td class='num'>109.596</td><td class='num'><strong>109.876</strong></td><td class='num'>109.574</td><td class='num'>110.179</td><td class='num'>3.808%</td><td class='num'>55</td><td class='num'><span class='tag pos'>-3.2</span></td></tr>
+<tr><td>167593L34</td><td>2018A</td><td class='num'>2039</td><td class='num'>5.000%</td><td class='num'>$27.5M</td><td class='num'>109.334</td><td class='num'><strong>109.483</strong></td><td class='num'>109.181</td><td class='num'>109.786</td><td class='num'>3.853%</td><td class='num'>55</td><td class='num'><span class='tag pos'>-1.7</span></td></tr>
+<tr><td>167593L42</td><td>2018A</td><td class='num'>2043</td><td class='num'>4.000%</td><td class='num'>$115.1M</td><td class='num'>95.963</td><td class='num'><strong>94.590</strong></td><td class='num'>94.340</td><td class='num'>94.840</td><td class='num'>4.365%</td><td class='num'>53</td><td class='num'><span class='tag neg'>+9.5</span></td></tr>
+<tr><td>167593L59</td><td>2018A</td><td class='num'>2048</td><td class='num'>5.000%</td><td class='num'>$185.3M</td><td class='num'>107.607</td><td class='num'><strong>107.305</strong></td><td class='num'>107.055</td><td class='num'>107.555</td><td class='num'>4.105%</td><td class='num'>47</td><td class='num'><span class='tag neg'>+3.5</span></td></tr>
+<tr><td>167593L67</td><td>2018A</td><td class='num'>2053</td><td class='num'>5.000%</td><td class='num'>$76.8M</td><td class='num'>106.502</td><td class='num'><strong>106.644</strong></td><td class='num'>106.394</td><td class='num'>106.894</td><td class='num'>4.183%</td><td class='num'>47</td><td class='num'><span class='tag pos'>-1.7</span></td></tr>
+<tr><td>167593L75</td><td>2018A</td><td class='num'>2053</td><td class='num'>4.375%</td><td class='num'>$97.6M</td><td class='num'>97.830</td><td class='num'><strong>99.268</strong></td><td class='num'>99.018</td><td class='num'>99.518</td><td class='num'>4.417%</td><td class='num'>50</td><td class='num'><span class='tag pos'>-8.3</span></td></tr>
+<tr><td>167593L83</td><td>2018B</td><td class='num'>2036</td><td class='num'>5.000%</td><td class='num'>$24.5M</td><td class='num'>112.527</td><td class='num'><strong>112.614</strong></td><td class='num'>112.311</td><td class='num'>112.916</td><td class='num'>3.500%</td><td class='num'>54</td><td class='num'><span class='tag pos'>-1.0</span></td></tr>
+<tr><td>167593L91</td><td>2018B</td><td class='num'>2037</td><td class='num'>5.000%</td><td class='num'>$25.7M</td><td class='num'>112.077</td><td class='num'><strong>112.208</strong></td><td class='num'>111.906</td><td class='num'>112.511</td><td class='num'>3.545%</td><td class='num'>54</td><td class='num'><span class='tag pos'>-1.5</span></td></tr>
+<tr><td>167593M25</td><td>2018B</td><td class='num'>2038</td><td class='num'>5.000%</td><td class='num'>$27.0M</td><td class='num'>111.540</td><td class='num'><strong>111.799</strong></td><td class='num'>111.496</td><td class='num'>112.101</td><td class='num'>3.591%</td><td class='num'>54</td><td class='num'><span class='tag pos'>-2.9</span></td></tr>
+<tr><td>167593M33</td><td>2018B</td><td class='num'>2039</td><td class='num'>5.000%</td><td class='num'>$28.4M</td><td class='num'>111.095</td><td class='num'><strong>111.398</strong></td><td class='num'>111.096</td><td class='num'>111.701</td><td class='num'>3.636%</td><td class='num'>54</td><td class='num'><span class='tag pos'>-3.4</span></td></tr>
+<tr><td>167593M41</td><td>2018B</td><td class='num'>2044</td><td class='num'>4.000%</td><td class='num'>$161.4M</td><td class='num'>97.219</td><td class='num'><strong>98.291</strong></td><td class='num'>98.041</td><td class='num'>98.541</td><td class='num'>4.110%</td><td class='num'>51</td><td class='num'><span class='tag pos'>-7.0</span></td></tr>
+<tr><td>167593M58</td><td>2018B</td><td class='num'>2048</td><td class='num'>5.000%</td><td class='num'>$156.2M</td><td class='num'>109.509</td><td class='num'><strong>109.174</strong></td><td class='num'>108.924</td><td class='num'>109.424</td><td class='num'>3.888%</td><td class='num'>46</td><td class='num'><span class='tag neg'>+3.8</span></td></tr>
+<tr><td>167593M66</td><td>2018B</td><td class='num'>2053</td><td class='num'>5.000%</td><td class='num'>$117.8M</td><td class='num'>108.036</td><td class='num'><strong>108.499</strong></td><td class='num'>108.249</td><td class='num'>108.749</td><td class='num'>3.966%</td><td class='num'>46</td><td class='num'><span class='tag pos'>-5.4</span></td></tr>
+<tr><td>167593M74</td><td>2018B</td><td class='num'>2053</td><td class='num'>4.000%</td><td class='num'>$71.0M</td><td class='num'>96.042</td><td class='num'><strong>93.956</strong></td><td class='num'>93.706</td><td class='num'>94.206</td><td class='num'>4.341%</td><td class='num'>53</td><td class='num'><span class='tag neg'>+12.1</span></td></tr>
+<tr><td>167593H62</td><td>2018C</td><td class='num'>2049</td><td class='num'>4.472%</td><td class='num'>$400.0M</td><td class='num'>100.000</td><td class='num'><strong>99.736</strong></td><td class='num'>99.486</td><td class='num'>99.986</td><td class='num'>4.488%</td><td class='num'>50</td><td class='num'><span class='tag neg'>+1.6</span></td></tr>
+<tr><td>167593H70</td><td>2018C</td><td class='num'>2054</td><td class='num'>4.572%</td><td class='num'>$400.0M</td><td class='num'>100.000</td><td class='num'><strong>100.272</strong></td><td class='num'>100.022</td><td class='num'>100.522</td><td class='num'>4.556%</td><td class='num'>50</td><td class='num'><span class='tag pos'>-1.6</span></td></tr>
+</tbody></table>
+<h2>Trade volume prediction</h2>
+<table><thead><tr><th>CUSIP</th><th>Series</th><th class='num'>Maturity</th><th class='num'>Par</th><th class='num'>Trades/yr</th><th class='num'>Year 1</th><th class='num'>Par traded/yr</th><th class='num'>Turnover</th><th class='num'>Odd lot</th><th class='num'>Avg trade</th><th>Liquidity</th></tr></thead><tbody>
+<tr><td>167593H88</td><td>2018A</td><td class='num'>2020</td><td class='num'>$5.1M</td><td class='num'><strong>20.7</strong></td><td class='num'>52</td><td class='num'>$1.8M</td><td class='num'>35%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>moderate - periodic trading</td></tr>
+<tr><td>167593H96</td><td>2018A</td><td class='num'>2021</td><td class='num'>$655.0K</td><td class='num'><strong>4.0</strong></td><td class='num'>10</td><td class='num'>$128.7K</td><td class='num'>20%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593J29</td><td>2018A</td><td class='num'>2022</td><td class='num'>$695.0K</td><td class='num'><strong>4.2</strong></td><td class='num'>10</td><td class='num'>$134.9K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593J37</td><td>2018A</td><td class='num'>2023</td><td class='num'>$730.0K</td><td class='num'><strong>4.4</strong></td><td class='num'>11</td><td class='num'>$140.3K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593J45</td><td>2018A</td><td class='num'>2024</td><td class='num'>$770.0K</td><td class='num'><strong>4.6</strong></td><td class='num'>11</td><td class='num'>$146.5K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593J52</td><td>2018A</td><td class='num'>2025</td><td class='num'>$805.0K</td><td class='num'><strong>4.7</strong></td><td class='num'>12</td><td class='num'>$151.8K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593J60</td><td>2018A</td><td class='num'>2026</td><td class='num'>$845.0K</td><td class='num'><strong>4.9</strong></td><td class='num'>12</td><td class='num'>$157.8K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593J78</td><td>2018A</td><td class='num'>2027</td><td class='num'>$890.0K</td><td class='num'><strong>5.1</strong></td><td class='num'>13</td><td class='num'>$164.4K</td><td class='num'>18%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593J86</td><td>2018A</td><td class='num'>2028</td><td class='num'>$940.0K</td><td class='num'><strong>5.4</strong></td><td class='num'>13</td><td class='num'>$171.8K</td><td class='num'>18%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593J94</td><td>2018A</td><td class='num'>2029</td><td class='num'>$975.0K</td><td class='num'><strong>5.5</strong></td><td class='num'>14</td><td class='num'>$176.9K</td><td class='num'>18%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593K27</td><td>2018A</td><td class='num'>2030</td><td class='num'>$1.0M</td><td class='num'><strong>6.4</strong></td><td class='num'>16</td><td class='num'>$203.3K</td><td class='num'>20%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593K35</td><td>2018A</td><td class='num'>2031</td><td class='num'>$1.1M</td><td class='num'><strong>6.6</strong></td><td class='num'>17</td><td class='num'>$212.0K</td><td class='num'>20%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593K43</td><td>2018A</td><td class='num'>2032</td><td class='num'>$1.1M</td><td class='num'><strong>6.9</strong></td><td class='num'>17</td><td class='num'>$220.5K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593K50</td><td>2018A</td><td class='num'>2033</td><td class='num'>$1.2M</td><td class='num'><strong>7.2</strong></td><td class='num'>18</td><td class='num'>$229.8K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593K68</td><td>2018A</td><td class='num'>2034</td><td class='num'>$1.2M</td><td class='num'><strong>7.3</strong></td><td class='num'>18</td><td class='num'>$232.8K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593K76</td><td>2018A</td><td class='num'>2035</td><td class='num'>$1.3M</td><td class='num'><strong>7.6</strong></td><td class='num'>19</td><td class='num'>$242.7K</td><td class='num'>19%</td><td class='num'>88%</td><td class='num'>$32.0K</td><td>thin - occasional odd-lot trades</td></tr>
+<tr><td>167593K84</td><td>2018A</td><td class='num'>2036</td><td class='num'>$25.1M</td><td class='num'><strong>81.8</strong></td><td class='num'>205</td><td class='num'>$7.0M</td><td class='num'>28%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593K92</td><td>2018A</td><td class='num'>2037</td><td class='num'>$26.4M</td><td class='num'><strong>85.1</strong></td><td class='num'>213</td><td class='num'>$7.2M</td><td class='num'>27%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593L26</td><td>2018A</td><td class='num'>2038</td><td class='num'>$27.7M</td><td class='num'><strong>88.5</strong></td><td class='num'>221</td><td class='num'>$7.5M</td><td class='num'>27%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593L34</td><td>2018A</td><td class='num'>2039</td><td class='num'>$27.5M</td><td class='num'><strong>88.0</strong></td><td class='num'>220</td><td class='num'>$7.5M</td><td class='num'>27%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593L42</td><td>2018A</td><td class='num'>2043</td><td class='num'>$115.1M</td><td class='num'><strong>270.2</strong></td><td class='num'>675</td><td class='num'>$70.2M</td><td class='num'>61%</td><td class='num'>45%</td><td class='num'>$260.0K</td><td>very liquid - institutional block market</td></tr>
+<tr><td>167593L59</td><td>2018A</td><td class='num'>2048</td><td class='num'>$185.3M</td><td class='num'><strong>465.2</strong></td><td class='num'>1163</td><td class='num'>$121.0M</td><td class='num'>65%</td><td class='num'>45%</td><td class='num'>$260.0K</td><td>very liquid - institutional block market</td></tr>
+<tr><td>167593L67</td><td>2018A</td><td class='num'>2053</td><td class='num'>$76.8M</td><td class='num'><strong>230.1</strong></td><td class='num'>575</td><td class='num'>$59.8M</td><td class='num'>78%</td><td class='num'>45%</td><td class='num'>$260.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593L75</td><td>2018A</td><td class='num'>2053</td><td class='num'>$97.6M</td><td class='num'><strong>215.2</strong></td><td class='num'>538</td><td class='num'>$56.0M</td><td class='num'>57%</td><td class='num'>45%</td><td class='num'>$260.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593L83</td><td>2018B</td><td class='num'>2036</td><td class='num'>$24.5M</td><td class='num'><strong>108.5</strong></td><td class='num'>271</td><td class='num'>$9.2M</td><td class='num'>38%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593L91</td><td>2018B</td><td class='num'>2037</td><td class='num'>$25.7M</td><td class='num'><strong>112.8</strong></td><td class='num'>282</td><td class='num'>$9.6M</td><td class='num'>37%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593M25</td><td>2018B</td><td class='num'>2038</td><td class='num'>$27.0M</td><td class='num'><strong>117.3</strong></td><td class='num'>293</td><td class='num'>$10.0M</td><td class='num'>37%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593M33</td><td>2018B</td><td class='num'>2039</td><td class='num'>$28.4M</td><td class='num'><strong>122.0</strong></td><td class='num'>305</td><td class='num'>$10.4M</td><td class='num'>37%</td><td class='num'>70%</td><td class='num'>$85.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593M41</td><td>2018B</td><td class='num'>2044</td><td class='num'>$161.4M</td><td class='num'><strong>435.5</strong></td><td class='num'>1089</td><td class='num'>$113.2M</td><td class='num'>70%</td><td class='num'>45%</td><td class='num'>$260.0K</td><td>very liquid - institutional block market</td></tr>
+<tr><td>167593M58</td><td>2018B</td><td class='num'>2048</td><td class='num'>$156.2M</td><td class='num'><strong>549.2</strong></td><td class='num'>1373</td><td class='num'>$142.8M</td><td class='num'>91%</td><td class='num'>45%</td><td class='num'>$260.0K</td><td>very liquid - institutional block market</td></tr>
+<tr><td>167593M66</td><td>2018B</td><td class='num'>2053</td><td class='num'>$117.8M</td><td class='num'><strong>438.2</strong></td><td class='num'>1096</td><td class='num'>$113.9M</td><td class='num'>97%</td><td class='num'>45%</td><td class='num'>$260.0K</td><td>very liquid - institutional block market</td></tr>
+<tr><td>167593M74</td><td>2018B</td><td class='num'>2053</td><td class='num'>$71.0M</td><td class='num'><strong>248.5</strong></td><td class='num'>621</td><td class='num'>$64.6M</td><td class='num'>91%</td><td class='num'>45%</td><td class='num'>$260.0K</td><td>liquid - regular two-way flow</td></tr>
+<tr><td>167593H62</td><td>2018C</td><td class='num'>2049</td><td class='num'>$400.0M</td><td class='num'><strong>690.8</strong></td><td class='num'>1727</td><td class='num'>$359.2M</td><td class='num'>90%</td><td class='num'>45%</td><td class='num'>$520.0K</td><td>very liquid - institutional block market</td></tr>
+<tr><td>167593H70</td><td>2018C</td><td class='num'>2054</td><td class='num'>$400.0M</td><td class='num'><strong>690.8</strong></td><td class='num'>1727</td><td class='num'>$359.2M</td><td class='num'>90%</td><td class='num'>45%</td><td class='num'>$520.0K</td><td>very liquid - institutional block market</td></tr>
+</tbody></table>
+<div class='note warn'><strong>Warnings</strong><ul>
+<li>None of the 34 CUSIPs in this statement appear in the trade file, so there is no realised-versus-predicted comparison. The file still calibrates the volume model as a market sample.</li>
+</ul></div>
+<footer>
+This tool reads a disclosure document and applies a documented, editable 
+scoring framework to it. The price and volume figures are model estimates, 
+not quotes, forecasts or investment advice. Indicator directions are 
+hypotheses drawn from the framework spreadsheet, not findings. Verify every 
+extracted value against the cited page before relying on it. 
+</footer>
+</div></body></html>
